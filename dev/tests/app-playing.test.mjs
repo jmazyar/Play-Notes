@@ -290,7 +290,7 @@ test("every instrument plays: single notes, held notes and chords", async () => 
   await openApp();
   await page.click('[data-tab="keyboard"]'); // the settings are on the Keyboard tab
   const sounds = await page.$$eval("#sound option", (options) => options.map((o) => o.value));
-  assert.deepEqual(sounds, ["piano", "epiano", "organ", "strings", "violin", "cello", "flute", "guitar", "musicbox", "synth"]);
+  assert.deepEqual(sounds, ["piano", "epiano", "organ", "strings", "violin", "cello", "flute", "trumpet", "harp", "guitar", "musicbox", "synth"]);
   await page.uncheck("#write"); // just play
   for (const sound of sounds) {
     await page.selectOption("#sound", sound); // plays a chord to hear it
@@ -352,6 +352,89 @@ test("a song from the list is loaded and played", async () => {
   await page.click("#stop");
   await page.waitForTimeout(1500);
   assert.equal(await page.evaluate(() => nsp.state.highlight), -1);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("a guitar, violin, cello or harp sound shows that instrument, which plays and writes like the piano", async () => {
+  await openApp();
+  await page.click('[data-tab="keyboard"]');
+  await page.selectOption("#sound", "guitar");
+  assert.equal(await page.getAttribute("#piano", "class"), "piano layout-guitar");
+  assert.equal(await page.locator("#piano .string-name").count(), 6);
+  assert.equal(await page.locator("#piano .key.spot").count(), 6 * 13); // open strings and 12 frets
+  // C4 is on three strings: any of them writes it, and all of them light up
+  assert.equal(await page.locator('#piano [data-midi="60"]').count(), 3);
+  await page.locator('#piano [data-midi="60"]').first().click();
+  await page.locator('#piano [data-midi="64"]').last().click(); // the open high E string
+  assert.equal(await events(), "C4 E4");
+  // Practice shows the next note in every place it can be played
+  await page.click("#practice");
+  await page.click("#practice-wait");
+  assert.equal(await page.locator('#piano .hint[data-midi="60"]').count(), 3);
+  await page.click("#practice"); // stop practising
+  // A song higher than 12 frets: the fingerboard reaches up to its highest note
+  await page.evaluate(() => nsp.setSong({ parts: [{ clef: "treble", events: [{ notes: [{ letter: "A", accidental: "", octave: 5 }], duration: "q" }] }] }));
+  assert.equal(await page.locator("#piano .key.spot").count(), 6 * 18); // A5 is the 17th fret of the high E string
+  // Violin and cello: four strings, no frets; harp: strings where the keys were
+  await page.selectOption("#sound", "violin");
+  assert.deepEqual(await page.$$eval("#piano .string-name", (s) => s.map((x) => x.textContent)), ["E", "A", "D", "G"]);
+  assert.equal(await page.locator("#piano .fret-mark").count(), 0);
+  await page.selectOption("#sound", "cello");
+  assert.deepEqual(await page.$$eval("#piano .string-name", (s) => s.map((x) => x.textContent)), ["A", "D", "G", "C"]);
+  await page.selectOption("#sound", "harp");
+  assert.equal(await page.getAttribute("#piano", "class"), "piano layout-harp");
+  await page.click('#piano [data-midi="69"]');
+  assert.match(await events(), /A5 A4$/);
+  // Back to a piano sound: piano keys again, also after a reload
+  await page.selectOption("#sound", "organ");
+  assert.equal(await page.getAttribute("#piano", "class"), "piano layout-keys");
+  assert.ok((await page.locator("#piano .key.white").count()) >= 22);
+  await page.selectOption("#sound", "guitar");
+  await page.reload();
+  await page.waitForFunction(() => window.nsp);
+  assert.equal(await page.getAttribute("#piano", "class"), "piano layout-guitar");
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("flute and trumpet show how to finger the note just played", async () => {
+  await openApp();
+  await page.click('[data-tab="keyboard"]');
+  assert.equal(await page.isVisible("#fingering"), false); // the piano has no chart
+  await page.selectOption("#sound", "trumpet");
+  assert.equal(await page.isVisible("#fingering"), true);
+  const valves = () => page.$$eval("#fingering .valve.down", (v) => v.map((x) => x.textContent).join(""));
+  await page.click('.key[data-midi="60"]'); // C4: open
+  assert.equal(await valves(), "");
+  assert.match(await page.textContent("#fingering"), /C4.*Open/);
+  await page.click('.key[data-midi="62"]'); // D4: valves 1 and 3
+  assert.equal(await valves(), "13");
+  await page.click('.key[data-midi="49"]'); // C♯3: below a trumpet
+  assert.match(await page.textContent("#fingering"), /C♯3 \/ D♭3.*Not on a trumpet/);
+  // Flute: the holes and keys of each hand
+  await page.selectOption("#sound", "flute");
+  const closed = () => page.$$eval("#fingering .down", (k) => k.map((x) => x.title).join(", "));
+  await page.click('.key[data-midi="67"]'); // G4: thumb, the left hand's three fingers, the E♭ key
+  assert.equal(await closed(), "Left thumb, Left index, Left middle, Left ring, E♭ key (right little finger)");
+  await page.click('.key[data-midi="70"]'); // B♭4: the thumb on the B♭ lever
+  assert.match(await closed(), /^Left thumb on the B♭ lever, Left index, E♭ key/);
+  // Practising: the chart shows the next note to play
+  await page.click("#practice");
+  await page.click("#practice-wait");
+  assert.match(await page.textContent("#fingering"), /^C4/); // the first note written (C4 D4 C♯3 G4 B♭4)
+  await page.click("#practice");
+  // Every note of each range has a fingering
+  const missing = await page.evaluate(async () => {
+    const { FINGERINGS } = await import("/js/fingering.js");
+    const gaps = [];
+    for (let m = 60; m <= 96; m++) if (!FINGERINGS.FLUTE[m]) gaps.push(`flute ${m}`);
+    for (let m = 54; m <= 84; m++) if (FINGERINGS.TRUMPET[m] == null) gaps.push(`trumpet ${m}`);
+    return gaps;
+  });
+  assert.deepEqual(missing, []);
+  await page.selectOption("#sound", "organ");
+  assert.equal(await page.isVisible("#fingering"), false);
   assert.deepEqual(errors, []);
   await page.close();
 });

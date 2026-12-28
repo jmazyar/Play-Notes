@@ -20,6 +20,7 @@ import { setUpEditing } from "./editing.js";
 import { setUpPlayback } from "./playback.js";
 import { setUpPractice } from "./practice.js";
 import { setUpKeyboard } from "./keyboard.js";
+import { setUpFingering } from "./fingering.js";
 import { setUpTabs, updateScale } from "./tabs.js";
 import { setUpSongsTab } from "./songs-tab.js";
 import { setUpImageTab } from "./image-tab.js";
@@ -34,6 +35,7 @@ setUpSharing();
 closeOnClickOutside($("#more-menu"));
 setUpEditing(); // (its keys come before the piano's letters)
 setUpKeyboard();
+setUpFingering();
 setUpTabs();
 setUpSongsTab();
 setUpImageTab();

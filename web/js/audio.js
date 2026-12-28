@@ -138,6 +138,26 @@ const INSTRUMENTS = {
     p.connect(vibrato);
     return { inst: p };
   },
+  // Trumpet: a buzzing brass tone that brightens as the note starts (the filter opens), then settles
+  trumpet: () => {
+    const p = new Tone.PolySynth(Tone.MonoSynth, {
+      oscillator: { type: "sawtooth" },
+      filter: { type: "lowpass", Q: 2, rolloff: -24 },
+      envelope: { attack: 0.03, decay: 0.15, sustain: 0.8, release: 0.15 },
+      filterEnvelope: { attack: 0.04, decay: 0.25, sustain: 0.55, release: 0.2, baseFrequency: 350, octaves: 3.2 },
+    });
+    p.volume.value = -21;
+    return p;
+  },
+  // Harp: a soft pluck, rounder than a guitar's, that rings on for a long time
+  harp: () => {
+    const p = new Tone.PolySynth(Tone.Synth, {
+      oscillator: { type: "custom", partials: [1, 0.45, 0.18, 0.08, 0.03] },
+      envelope: { attack: 0.003, decay: 2.6, sustain: 0, release: 2.6 },
+    });
+    p.volume.value = -17;
+    return p;
+  },
   // Guitar: a plucked string (Karplus–Strong), one per note so chords ring together
   guitar: () => pluckedStrings(),
   // Music box: a high, glassy ping that dies away
@@ -162,6 +182,8 @@ export const SOUND_NAMES = {
   violin: "Violin",
   cello: "Cello",
   flute: "Flute",
+  trumpet: "Trumpet",
+  harp: "Harp",
   guitar: "Guitar",
   musicbox: "Music box",
   synth: "Synthesizer",

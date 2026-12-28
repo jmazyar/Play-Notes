@@ -2,6 +2,10 @@
 import { setTuning, setSound, isAppleMobile, SOUND_NAMES, playNote } from "./audio.js";
 import { VERSION } from "./version.js";
 import { $, loadSetting, saveSetting, removeSetting } from "./app.js";
+import { LAYOUT_OF } from "./piano.js";
+import { piano } from "./keyboard.js";
+import { showSongOnPiano } from "./sheet.js";
+import { showFingeringFor } from "./fingering.js";
 
 const SOUND = "playnotes-sound";
 const TUNING = "playnotes-tuning";
@@ -18,6 +22,8 @@ export function setUpSettings() {
   const savedSound = loadSetting(SOUND);
   if ([...$("#sound").options].some((o) => o.value === savedSound)) $("#sound").value = savedSound;
   setSound($("#sound").value);
+  piano?.setLayout(LAYOUT_OF[$("#sound").value]); // a guitar sound: a guitar to play
+  showFingeringFor($("#sound").value); // a flute or trumpet: its fingering chart
   const savedTuning = Number(loadSetting(TUNING));
   if (savedTuning >= 400 && savedTuning <= 480) $("#tuning").value = savedTuning;
   setTuning(Number($("#tuning").value) || 440);
@@ -30,6 +36,9 @@ export function setUpSettings() {
   $("#sound").addEventListener("change", (e) => {
     setSound(e.target.value);
     saveSetting(SOUND, e.target.value);
+    piano?.setLayout(LAYOUT_OF[e.target.value]);
+    showFingeringFor(e.target.value);
+    showSongOnPiano(); // the song's notes in sight on the new instrument
     playNote([{ letter: "C", accidental: "", octave: 4 }, { letter: "E", accidental: "", octave: 4 }, { letter: "G", accidental: "", octave: 4 }], 0.8); // hear it
   });
   // ↺ Everything back to how it was the first time (the notes and songs stay).

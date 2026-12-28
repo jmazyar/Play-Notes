@@ -1,4 +1,7 @@
-// piano.js — an on-screen piano keyboard you can click, tap, or play with the computer keyboard.
+// piano.js — the instrument under the staff, to click, tap, or play with the computer keyboard:
+// piano keys, or for some sounds a picture of that instrument that plays the same way (a
+// guitar's fretboard, a violin's or cello's strings, a harp). Each note is a button with
+// data-midi; on a fretboard one note can be in several places, and all of them light up.
 
 const BLACK = new Set([1, 3, 6, 8, 10]); // pitch classes of black keys (C#, D#, F#, G#, A#)
 const NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
@@ -9,6 +12,17 @@ const KEYMAP = {
   k: 12, o: 13, l: 14, p: 15, ";": 16, "ö": 16,
 };
 
+// The strings of the fingerboards, highest first (as in guitar tablature), as MIDI numbers.
+// frets: how many places up each string there are at least, and at most when a song needs more.
+const FINGERBOARDS = {
+  guitar: { strings: [64, 59, 55, 50, 45, 40], fretted: true, frets: 12, most: 20 }, // E4 B3 G3 D3 A2 E2
+  violin: { strings: [76, 69, 62, 55], fretted: false, frets: 12, most: 17 }, // E5 A4 D4 G3
+  cello: { strings: [57, 50, 43, 36], fretted: false, frets: 12, most: 19 }, // A3 D3 G2 C2
+};
+/** The drawing for each sound: piano keys unless the instrument has its own. */
+export const LAYOUT_OF = { guitar: "guitar", violin: "violin", cello: "cello", harp: "harp" };
+const noteName = (midi) => `${NAMES[midi % 12]}${Math.floor(midi / 12) - 1}`;
+
 /**
  * Build a piano inside `element`.
  *   from, to: MIDI numbers of the lowest and highest key (48 = C3, 84 = C6)
@@ -17,45 +31,100 @@ const KEYMAP = {
  * Returns an object to light up keys and mark scale notes.
  */
 export function createPiano(element, { from = 48, to = 84, onPress, onRelease }) {
-  element.classList.add("piano");
-  const keys = new Map();
+  element.classList.add("piano", "layout-keys");
+  let layout = "keys"; // "keys" (piano), "harp", or a fingerboard: "guitar", "violin", "cello"
+  const keys = new Map(); // midi → its buttons (one on a piano, several on a fretboard)
   // Which key each pointer (mouse, finger, pen) holds down: pointer id → midi, or null.
   const pointers = new Map();
   const down = new Map(); // midi → how many fingers/keys hold it
-  let range = null; // { from, to } of the keys there are now
+  let range = null; // { from, to } of the notes the instrument should have (see fit)
+  let built = null; // what was drawn for it, to draw again only when that changes
+  let songHigh = null; // the highest note of the song: a fingerboard reaches up to it
   let scale = null; // the scale marked on the keys (marked again when the keys are made again)
   let hinted = null; // the keys shown as the next to play
+  /** Tell who wants to know (the fingering chart) which note is being played or shown. */
+  const shown = (midi) => element.dispatchEvent(new CustomEvent("noteshown", { detail: midi }));
 
-  /** Make the keys from `low` to `high` (MIDI numbers), in place of the ones there are. */
+  /** What to draw for notes `low` to `high`: the keys (or harp strings) from a C to a C; on a
+   *  fingerboard, how many places up the strings go (far enough for the song's highest note). */
+  function plan(low, high) {
+    const board = FINGERBOARDS[layout];
+    if (!board) return `${layout} ${low} ${high}`;
+    const frets = Math.min(board.most, Math.max(board.frets, (songHigh ?? 0) - board.strings[0]));
+    return `${layout} ${frets}`;
+  }
+  /** Draw the instrument for the notes `low` to `high` (MIDI numbers), in place of what is there. */
   function build(low, high) {
     range = { from: low, to: high };
+    built = plan(low, high);
     element.innerHTML = "";
     keys.clear();
+    if (FINGERBOARDS[layout]) buildFingerboard(FINGERBOARDS[layout], Number(built.split(" ")[1]));
+    else buildKeys(low, high);
+    for (const midi of down.keys()) for (const key of keys.get(midi) ?? []) key.classList.add("active"); // still held down
+    if (scale) markScale(...scale);
+    if (hinted) showHint(hinted, false);
+  }
+  /** One more button for `midi`. */
+  function addKey(midi, key) {
+    if (!keys.has(midi)) keys.set(midi, []);
+    keys.get(midi).push(key);
+    element.appendChild(key);
+  }
+
+  // Piano keys, and the harp: its strings stand where the keys would be (sharps and flats
+  // are the thin strings between), longest at the low end.
+  function buildKeys(low, high) {
     let whiteKeys = 0;
     for (let midi = low; midi <= high; midi++) if (!BLACK.has(midi % 12)) whiteKeys++;
     element.style.setProperty("--white-keys", whiteKeys); // used by the CSS for key sizes
     for (let midi = low; midi <= high; midi++) {
       const key = makeKey(midi);
-      if (down.has(midi)) key.classList.add("active"); // still held down
-      element.appendChild(key);
-      keys.set(midi, key);
+      // A harp string's length: from the whole height down to half of it, low to high
+      if (layout === "harp") key.style.setProperty("--length", (1 - (0.5 * (midi - low)) / Math.max(1, high - low)).toFixed(3));
+      addKey(midi, key);
     }
-    if (scale) markScale(...scale);
-    if (hinted) showHint(hinted, false);
   }
 
-  function makeKey(midi) {
+  // A fingerboard: a row of places for each string (the open string first), lower notes
+  // further down; frets (on a guitar) between the places, and the dots that help to count them.
+  function buildFingerboard(board, frets) {
+    element.style.setProperty("--places", frets + 1);
+    element.style.setProperty("--strings", board.strings.length);
+    board.strings.forEach((open, row) => {
+      const name = document.createElement("span");
+      name.className = "string-name";
+      name.textContent = NAMES[open % 12];
+      element.appendChild(name);
+      for (let fret = 0; fret <= frets; fret++) {
+        const midi = open + fret;
+        const key = makeKey(midi, true);
+        key.classList.add(fret === 0 ? "open" : "place");
+        key.style.setProperty("--thickness", `${1 + row * 0.5}px`); // the low strings are thicker
+        addKey(midi, key);
+      }
+    });
+    if (!board.fretted) return;
+    element.appendChild(document.createElement("span")); // under the string names
+    for (let fret = 0; fret <= frets; fret++) {
+      const mark = document.createElement("span");
+      mark.className = "fret-mark";
+      mark.textContent = fret % 12 === 0 && fret ? "••" : [3, 5, 7, 9].includes(fret % 12) ? "•" : "";
+      element.appendChild(mark);
+    }
+  }
+
+  function makeKey(midi, onBoard = false) {
     const pc = midi % 12;
     const key = document.createElement("button");
     key.type = "button";
-    key.className = BLACK.has(pc) ? "key black" : "key white";
+    key.className = onBoard ? "key spot" : BLACK.has(pc) ? "key black" : "key white";
     key.dataset.midi = midi;
     const octave = Math.floor(midi / 12) - 1;
-    key.setAttribute("aria-label", `${NAMES[pc]}${octave}`);
-    if (!BLACK.has(pc)) {
-      key.innerHTML = `<span class="label">${NAMES[pc]}${pc === 0 ? octave : ""}</span>`;
-      key.dataset.letter = NAMES[pc][0]; // for colouring the notes by letter
-    }
+    key.setAttribute("aria-label", noteName(midi));
+    if (onBoard) key.innerHTML = `<span class="label">${NAMES[pc]}</span>`;
+    else if (!BLACK.has(pc)) key.innerHTML = `<span class="label">${NAMES[pc]}${pc === 0 ? octave : ""}</span>`;
+    if (!BLACK.has(pc)) key.dataset.letter = NAMES[pc][0]; // for colouring the notes by letter
     key.addEventListener("pointerdown", (event) => {
       if (event.button > 0) return; // only the main mouse button
       event.preventDefault();
@@ -78,16 +147,19 @@ export function createPiano(element, { from = 48, to = 84, onPress, onRelease })
 
   function markScale(pitchClasses, rootPc) {
     scale = [pitchClasses, rootPc];
-    for (const [midi, key] of keys) {
+    for (const [midi, buttons] of keys) {
       const pc = midi % 12;
-      key.classList.toggle("in-scale", pitchClasses.has(pc) && pc !== rootPc);
-      key.classList.toggle("root", pc === rootPc);
+      for (const key of buttons) {
+        key.classList.toggle("in-scale", pitchClasses.has(pc) && pc !== rootPc);
+        key.classList.toggle("root", pc === rootPc);
+      }
     }
   }
 
   function showHint(midis, scroll = true) {
     hinted = midis?.length ? midis : null;
-    for (const [midi, key] of keys) key.classList.toggle("hint", midis?.includes(midi) ?? false);
+    if (hinted) shown(Math.max(...hinted)); // the next note to play (of a chord, the top one)
+    for (const [midi, buttons] of keys) for (const key of buttons) key.classList.toggle("hint", midis?.includes(midi) ?? false);
     if (scroll && hinted) reveal(hinted[0], false);
   }
 
@@ -96,7 +168,7 @@ export function createPiano(element, { from = 48, to = 84, onPress, onRelease })
    * in sight: in the middle with `center`, else only when it is out of sight.
    */
   function reveal(midi, center = true) {
-    const key = keys.get(midi);
+    const key = keys.get(midi)?.[0];
     const box = element.parentElement;
     if (!key || !box || box.scrollWidth <= box.clientWidth) return;
     const left = key.offsetLeft, right = left + key.offsetWidth;
@@ -125,27 +197,29 @@ export function createPiano(element, { from = 48, to = 84, onPress, onRelease })
   /** A key goes down: it stays lit and sounding until release(midi). */
   function hold(midi) {
     down.set(midi, (down.get(midi) || 0) + 1);
-    const key = keys.get(midi);
-    if (key) {
+    for (const key of keys.get(midi) ?? []) {
       clearTimeout(key._timer);
       key.classList.add("active");
     }
+    shown(midi);
     onPress?.(midi);
   }
   function release(midi) {
     const count = (down.get(midi) || 0) - 1;
     if (count > 0) return void down.set(midi, count);
     down.delete(midi);
-    keys.get(midi)?.classList.remove("active");
+    for (const key of keys.get(midi) ?? []) key.classList.remove("active");
     onRelease?.(midi);
   }
 
   function flash(midi, ms = 250) {
-    const key = keys.get(midi);
-    if (!key || down.has(midi)) return;
-    key.classList.add("active");
-    clearTimeout(key._timer);
-    key._timer = setTimeout(() => key.classList.remove("active"), ms);
+    if (down.has(midi)) return;
+    shown(midi);
+    for (const key of keys.get(midi) ?? []) {
+      key.classList.add("active");
+      clearTimeout(key._timer);
+      key._timer = setTimeout(() => key.classList.remove("active"), ms);
+    }
   }
 
   // Computer keyboard: A W S E D F T G Y H U J K … play from `baseOctave`.
@@ -201,16 +275,29 @@ export function createPiano(element, { from = 48, to = 84, onPress, onRelease })
      * octaves past its usual `from`–`to` when a song goes lower or higher, and shrinks back.
      */
     fit(low, high) {
+      songHigh = high;
       const wantFrom = Math.min(from, low == null ? from : low - (low % 12)); // down to a C
       const wantTo = Math.max(to, high == null ? to : high + ((12 - (high % 12)) % 12)); // up to a C
-      if (wantFrom !== range.from || wantTo !== range.to) build(wantFrom, wantTo);
+      if (plan(wantFrom, wantTo) !== built) build(wantFrom, wantTo);
+    },
+    /** Show another instrument: "keys" (the piano), "harp", "guitar", "violin" or "cello". */
+    setLayout(name) {
+      const next = FINGERBOARDS[name] || name === "harp" ? name : "keys";
+      if (next === layout) return;
+      element.classList.replace(`layout-${layout}`, `layout-${next}`);
+      layout = next;
+      build(range.from, range.to);
+      element.dispatchEvent(new CustomEvent("layoutchange", { detail: layout }));
+    },
+    get layout() {
+      return layout;
     },
     /** A short red flash: that was not the right key. */
     flashWrong(midi) {
-      const key = keys.get(midi);
-      if (!key) return;
-      key.classList.add("wrong");
-      setTimeout(() => key.classList.remove("wrong"), 400);
+      for (const key of keys.get(midi) ?? []) {
+        key.classList.add("wrong");
+        setTimeout(() => key.classList.remove("wrong"), 400);
+      }
     },
     /** Mark the notes of a scale: rootPc in one colour, the others in another. */
     markScale,

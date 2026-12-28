@@ -464,6 +464,86 @@ label.button.primary { color: var(--on-accent); }
 .key.wrong.white { background: #fecaca; }
 .key.wrong.black { background: #b91c1c; }
 
+/* Flute and trumpet: the fingering chart above the keys, for the note just played */
+.fingering {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px;
+  min-height: 58px; margin: 0 0 8px; padding: 8px 12px;
+  background: var(--fill); border-radius: var(--radius-md);
+}
+.fingering[hidden] { display: none; }
+.fingering-note { min-width: 5.5em; font-size: 1.05rem; font-weight: 700; }
+.fingering-caption, .fingering-message { color: var(--muted); font-size: 0.88rem; }
+.valves { display: flex; gap: 10px; }
+.valve {
+  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
+  border: 3px solid #b8892e; background: #fdf3d8; color: #8a5a00; font-weight: 700;
+}
+.valve.down { background: #8a5a00; border-color: #8a5a00; color: #fff; }
+.flute { display: flex; gap: 18px; align-items: center; padding: 6px 12px; border-radius: 999px; background: linear-gradient(#f4f6f8, #d9dee4); }
+.flute-hand { display: flex; align-items: center; gap: 6px; }
+.hole { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #6b7280; background: #fff; }
+.hole.down { background: #1f2937; border-color: #1f2937; }
+.flute-key {
+  display: grid; place-items: center; min-width: 14px; height: 18px; padding: 0 3px;
+  border-radius: 6px; border: 2px solid #9ca3af; background: #fff; font-size: 0.6rem; font-weight: 700; color: #fff;
+}
+.flute-key.thumb { width: 18px; height: 18px; border-radius: 50%; margin-right: 4px; }
+.flute-key.down { background: #1f2937; border-color: #1f2937; }
+
+/* ---- Other instruments: the same buttons (.key, data-midi), drawn as that instrument ---- */
+/* Harp: a string where each key would be, shorter towards the high notes; C strings red and
+   F strings blue as on a real harp; sharps and flats the thin dark strings between. */
+.piano.layout-harp { background: linear-gradient(#fbf6ee, #f3e8d6); border-top: 10px solid #a87448; border-radius: 12px 12px 6px 6px; }
+.piano.layout-harp .key.white, .piano.layout-harp .key.black { position: relative; background: transparent; border: 0; box-shadow: none; }
+.piano.layout-harp .key.black { height: 100%; width: calc(100% / var(--white-keys) * 0.36); margin: 0 calc(100% / var(--white-keys) * -0.18); }
+.piano.layout-harp .key::before {
+  content: ""; position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%);
+  width: 2px; height: calc((100% - 30px) * var(--length, 1)); border-radius: 1px;
+  background: #bda98b; transition: background 0.08s, width 0.08s;
+}
+.piano.layout-harp .key.black::before { width: 1px; background: #5c4a3a; }
+.piano.layout-harp .key[data-letter="C"]::before { background: #d9480f; }
+.piano.layout-harp .key[data-letter="F"]::before { background: #1c7ed6; }
+.piano.layout-harp .key.active::before { width: 4px; background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+.piano.layout-harp .key.hint::before { width: 4px; background: var(--accent-strong); }
+.piano.layout-harp .key.wrong::before { width: 4px; background: var(--danger); }
+
+/* Fingerboards (guitar, violin, cello): a row of places for each string, the open string
+   first (by the nut); a guitar has frets between the places, a violin and cello do not. */
+.piano.layout-guitar, .piano.layout-violin, .piano.layout-cello {
+  display: grid;
+  grid-template-columns: 1.6em repeat(var(--places), minmax(40px, 1fr));
+  grid-template-rows: repeat(var(--strings), 1fr) auto;
+  min-width: calc(var(--places) * 40px + 1.6em);
+}
+.piano .key.spot {
+  position: relative; display: grid; place-items: center; height: auto;
+  border: 0; border-radius: 0; box-shadow: none; background: #4a2f22;
+}
+.piano.layout-guitar .key.spot.place { border-right: 2px solid #c8c3b8; } /* the frets */
+.piano.layout-violin .key.spot, .piano.layout-cello .key.spot { background: #2a2320; } /* ebony */
+.piano .key.spot.open { background: var(--card); border-right: 6px solid #e9e1d1; } /* the nut */
+.piano .key.spot::before { /* the string */
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%);
+  height: var(--thickness, 1px); background: #e6d6b4;
+}
+.piano .key.spot.open::before { background: #b8a888; }
+.piano .key.spot .label {
+  position: relative; z-index: 1; display: grid; place-items: center;
+  min-width: 1.8em; height: 1.8em; padding: 0 3px; border-radius: 999px;
+  font-size: 0.66rem; color: rgba(255, 255, 255, 0.45);
+}
+.piano .key.spot.open .label { color: var(--muted); }
+.piano .key.spot.in-scale .label { background: var(--scale-soft); color: #111827; font-weight: 600; }
+.piano .key.spot.root .label { background: var(--root-soft); color: #111827; font-weight: 600; }
+.piano .key.spot.hint .label { background: #bfdbfe; color: #111827; box-shadow: 0 0 0 3px var(--accent-strong); font-weight: 700; }
+.piano .key.spot.active .label { background: #60a5fa; color: #fff; font-weight: 700; }
+.piano .key.spot.wrong .label { background: var(--danger); color: #fff; }
+.piano.coloured .key.spot[data-letter] .label { color: #fff; }
+.string-name { display: grid; place-items: center; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.fret-mark { text-align: center; font-size: 0.8rem; line-height: 1.2; color: var(--muted); }
+.piano-card.full .key.spot .label { font-size: 0.9rem; }
+
 /* Notes coloured by letter: the piano's labels match the staff */
 .piano.coloured .key.white .label { color: #fff; border-radius: 6px; padding: 1px 5px; }
 .piano.coloured .key[data-letter="C"] .label { background: #e03131; }
@@ -687,6 +767,12 @@ footer a:hover { text-decoration: underline; }
   .bar-tip { display: none; }
   .tabs button { padding: 6px 2px; font-size: 0.84rem; gap: 3px; }
   .piano { height: 150px; }
+  .fingering-caption { display: none; } /* (the drawing says it too, to a screen reader) */
+  .fingering-note { min-width: 0; }
+  .flute { gap: 10px; padding: 5px 8px; }
+  .flute-hand { gap: 4px; }
+  .hole { width: 21px; height: 21px; }
+  .valve { width: 32px; height: 32px; }
   /* The note bars take two rows here: a shorter staff, so the piano is still on the screen */
   .staff { height: clamp(160px, 100vh - 600px, 520px); height: clamp(160px, 100svh - 600px, 520px); }
   .song-grid { grid-template-columns: 1fr; }

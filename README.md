@@ -276,7 +276,9 @@ The sound is analysed on your device and never uploaded. How: the pitch of every
 
 The settings are at the top of the **🎹 Keyboard** tab, under the piano:
 
-- **Sound:** a recorded grand piano (the default), or an instrument made by the synthesizer, which needs no download: electric piano, organ, strings, violin, cello, flute, guitar, music box or a plain synthesizer. Choosing one plays a short chord to hear it. Every sound plays the keyboard, the songs, Play along and the scales.
+- **Sound:** a recorded grand piano (the default), or an instrument made by the synthesizer, which needs no download: electric piano, organ, strings, violin, cello, flute, trumpet, harp, guitar, music box or a plain synthesizer. Choosing one plays a short chord to hear it. Every sound plays the keyboard, the songs, Play along and the scales.
+  - **Guitar, violin, cello and harp** also turn the piano into that instrument. The guitar is a fretboard with its six strings (E A D G B E), frets and the dots at frets 3, 5, 7, 9 and 12. The violin (G D A E) and cello (C G D A) have four strings and no frets. The harp has a string where each key was, with its C strings red and F strings blue; sharps and flats are the thin strings between. Tap a place on a string to play that note. They play, write notes, show practice hints and scales, and follow the computer keyboard and a MIDI keyboard just like the piano. A note can be in several places on a fingerboard: a hint lights all of them. The fingerboard reaches up to the song's highest note (at most 20 frets on the guitar); notes below the lowest string cannot be played there, but still can with the computer keyboard or a MIDI keyboard.
+  - **Flute and trumpet** keep the piano keys and add a fingering chart above them. It shows how to play the note you just played, the next note while practising, or the note sounding while the staff plays. The trumpet's three valves (pressed ones filled) are given for the note as written for trumpet, F♯3 to C6: what a B♭ trumpet player reads, or a C trumpet's own pitch. The flute's chart shows the left thumb (or the B♭ thumb lever), the holes and keys of each hand, the low C and C♯ keys and the trill keys, for every note from C4 to C7 (Boehm flute, C footjoint), after the [Woodwind Fingering Guide](https://www.wfg.woodwind.org/flute/fl_bas_1.html). Each shows the main fingering; there are others for some notes.
 - **Reference A4 tuning:** the frequency of the A above middle C, 440 Hz by default. Every other note follows from it: f = A4 × 2^(n/12), where n is the number of half steps from A4.
 - **🎹 Use a MIDI keyboard:** play the app from a real keyboard plugged in by USB (Chrome, Edge, Firefox; not Safari). It is connected again by itself next time.
 - **↺ Reset settings:** puts the sound, tuning, note colours, the MIDI keyboard and the first-visit welcome back to how they were at first. The notes on the staff, My songs and scores stay.
@@ -318,7 +320,8 @@ The whole app is in the [web](web/) folder. It is plain HTML, CSS and JavaScript
 | [web/js/midi-input.js](web/js/midi-input.js) | Playing from a USB keyboard (Web MIDI) |
 | [web/js/audio.js](web/js/audio.js) | Sound, with Tone.js and recorded piano notes; the synthesized instruments; the metronome and loops |
 | [web/js/staff.js](web/js/staff.js) | Draws notes on the staff, with VexFlow |
-| [web/js/piano.js](web/js/piano.js) | The on-screen piano and the computer keyboard |
+| [web/js/fingering.js](web/js/fingering.js) | The flute and trumpet fingering charts |
+| [web/js/piano.js](web/js/piano.js) | The on-screen piano (or guitar, violin, cello, harp) and the computer keyboard |
 | [web/js/omr.js](web/js/omr.js) | Optical music recognition: finds notes and rests in a picture |
 | [web/js/image.js](web/js/image.js) | The picture-processing steps omr.js uses (black and white, straighten, resize, shapes) |
 | [web/js/omr-worker.js](web/js/omr-worker.js) | Runs omr.js in the background, so the page does not freeze |
