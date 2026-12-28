@@ -201,7 +201,6 @@ test("sound and tuning are kept, and Reset settings brings them back", async () 
   // Reset: everything as at first (after a question), and the page loads again.
   await page.click('[data-tab="keyboard"]'); // the settings are on the Keyboard tab
   page.once("dialog", (d) => d.accept());
-  await page.click("#more-menu summary"); // it is in the ⋯ More menu
   await Promise.all([page.waitForEvent("load"), page.click("#reset-settings")]);
   await page.waitForFunction(() => window.nsp);
   assert.equal(await page.inputValue("#sound"), "piano");

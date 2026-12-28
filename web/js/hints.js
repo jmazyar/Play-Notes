@@ -50,7 +50,7 @@ const HINTS = {
   "#undo": "↶ Undo: takes back the last change (Ctrl+Z).",
   "#redo": "↷ Redo: puts back what you undid (Ctrl+Y).",
   "#clear": "Removes all notes from the staff (you can undo it).",
-  "#more-menu summary": "More options: speed, metronome, the bars to repeat, clef, key, moving the notes, sharing, printing.",
+  "#more-menu summary": "More options: clearing the staff, speed, metronome, the bars to repeat, clef, key, moving the notes, sharing, printing.",
   "[data-transpose]": "Moves every note higher or lower; the tune stays the same. ½ step is the very next piano key (black keys count too); an octave is 12 keys, to the same note higher or lower.",
   "#save-song": "Keeps these notes under a name, in this browser. You find them again at the top of the Songs tab.",
   "#open-my-songs": "Shows the pieces you saved (on the Songs tab): tap one to open it, or ✕ to delete it.",

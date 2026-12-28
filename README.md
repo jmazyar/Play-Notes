@@ -77,7 +77,7 @@ After the first visit the app also opens without internet. To use it without Git
 - **🔁 Repeat** plays the music again and again until **■ Stop** (see below).
 - **Speed** (in **⋯ More**) plays at ½×, ¾×, 1×, 1¼× or 1½× the song's own speed: learn a piece slowly, then speed up. While it is not 1×, the Play button shows it (**▶ Play · ½×**).
 - Not sure what a button means? Point at it, or tap it: a 💡 bubble next to it explains it in a sentence ("Quarter note: 1 beat — the steady beat you tap your foot to"). On a phone it fades by itself after a few seconds.
-- **🗑️ Clear the staff** (in the **⋯ More** menu) empties the staff. **↶ Undo** and **↷ Redo** (<kbd>Ctrl</kbd>+<kbd>Z</kbd>, <kbd>Ctrl</kbd>+<kbd>Y</kbd>) take back any change: a note, an edit, Clear, a song or a picture loaded onto the staff.
+- **🗑️ Clear the staff** (first in the **⋯ More** menu) empties the staff. **↶ Undo** and **↷ Redo** (<kbd>Ctrl</kbd>+<kbd>Z</kbd>, <kbd>Ctrl</kbd>+<kbd>Y</kbd>) take back any change: a note, an edit, Clear, a song or a picture loaded onto the staff.
 - The staff and tempo are kept in the browser, so your notes are still there when you come back.
 - Under the staff, **These notes fit** names the scales that contain every note on the staff, most likely first.
 - A long piece scrolls inside the staff, and follows the note that is playing.
@@ -118,11 +118,11 @@ On a computer keyboard: <kbd>↑</kbd> <kbd>↓</kbd> move the note, <kbd>←</k
 
 Everything a beginner does not need at first is in **⋯ More**:
 
+- **🗑️ Clear the staff** comes first.
 - **Playing:** the **Speed**, the **Song tempo** in beats (quarter notes) a minute, **Metronome**, **Count in**, and which bars **🔁 Repeat** plays (below).
 - **Staff:** **Note names**, **Clef** (treble or bass), **Time** and **Key**. The key's sharps or flats are written once at the start of each line instead of before every note; a note that leaves the key gets its ♯, ♭ or ♮, which lasts to the end of the bar. Tapping the staff and playing the piano write notes in the key (an F in G major is an F♯).
 - **Move all notes** up or down half a step or an octave (transposing): the tune stays the same, higher or lower, and the key moves along.
 - **Share & save** and **Print** (see below).
-- **Start over:** **🗑️ Clear the staff** and **↺ Reset settings** (see Settings).
 
 A note longer than what is left of its bar is drawn as two notes joined by a tie, as in printed music.
 
@@ -282,7 +282,7 @@ The settings are at the top of the **🎹 Keyboard** tab, under the piano:
   - **Flute and trumpet** keep the piano keys and add a fingering chart above them. It shows how to play the note you just played, the next note while practising, or the note sounding while the staff plays. The trumpet's three valves (pressed ones filled) are given for the note as written for trumpet, F♯3 to C6: what a B♭ trumpet player reads, or a C trumpet's own pitch. The flute's chart shows the left thumb (or the B♭ thumb lever), the holes and keys of each hand, the low C and C♯ keys and the trill keys, for every note from C4 to C7 (Boehm flute, C footjoint), after the [Woodwind Fingering Guide](https://www.wfg.woodwind.org/flute/fl_bas_1.html). Each shows the main fingering; there are others for some notes.
 - **Reference A4 tuning:** the frequency of the A above middle C, 440 Hz by default. Every other note follows from it: f = A4 × 2^(n/12), where n is the number of half steps from A4.
 - **🎹 Use a MIDI keyboard:** play the app from a real keyboard plugged in by USB (Chrome, Edge, Firefox; not Safari). It is connected again by itself next time.
-- **↺ Reset settings** (in the **⋯ More** menu above the staff, under Start over): puts the sound, tuning, note colours, the MIDI keyboard and the first-visit welcome back to how they were at first. The notes on the staff, My songs and scores stay.
+- **↺ Reset settings** (on the bar above the staff): puts the sound, tuning, note colours, the MIDI keyboard and the first-visit welcome back to how they were at first. The notes on the staff, My songs and scores stay.
 
 The sound and tuning are kept in the browser for next time.
 
