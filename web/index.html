@@ -209,10 +209,11 @@
         <label>Sound
           <select id="sound"><option value="piano">Piano</option></select>
         </label>
+        <!-- In the top right corner (on a phone: next to Sound) -->
+        <button id="reset-settings" aria-label="Reset settings">↺ Reset<span class="wide"> settings</span></button>
         <button id="midi-connect" hidden>🎹 Use a MIDI keyboard</button>
         <span id="midi-status" class="midi-status" role="status"></span>
         <label>Reference A4 tuning <input id="tuning" type="number" min="400" max="480" step="1" value="440"> Hz</label>
-        <button id="reset-settings">↺ Reset settings</button>
       </div>
       <p class="hint">Press the keys of the piano: a note sounds as long as you hold its key, and you can
         slide across the keys. On a computer keyboard, use
