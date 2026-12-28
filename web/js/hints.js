@@ -61,9 +61,8 @@ export const HINTS = {
   "#add-hand": "A second staff, in bass clef, for the left hand: both are played together.",
   '#write-hand [data-hand="0"]': "New notes go to the top staff: the right hand.",
   '#write-hand [data-hand="1"]': "New notes go to the bottom staff: the left hand.",
-  "#settings-toggle": "⚙️ Settings: the sound (piano or synthesizer), a MIDI keyboard, and the tuning. Playing writes notes while ✏️ Write notes is on: tap the staff to add one, hold a key and press others for a chord, tap a note to change it.",
   "#reset-settings": "Puts the sound, tuning, colours and the welcome back to how they were at first. Your notes and songs stay.",
-  "#write": "When this is on, every key you play is written on the staff. You can also tap an empty spot on the staff to write a note there. For a chord, hold a key and press the others. Tap a note to change it, or to play from there.",
+  "#write": "When this is on, every key you play is written on the staff, and tapping an empty spot on the staff writes a note there. For a chord, hold a key and press the others. Off: just play, nothing is written. Tapping a note still changes it, or plays from there.",
   // Listen tab
   "#listen-record": "🎤 Records from the microphone until you press ■ Stop (one minute at most). Then the tune's notes are written on the staff.",
   "#listen-file": "Opens a recording (MP3, WAV, M4A…) of one melody, sung or played one note at a time.",

@@ -68,7 +68,7 @@ After the first visit the app also opens without internet. To use it without Git
 - On a computer keyboard, the middle row plays the white keys and the row above it the black keys, like a piano: <kbd>A</kbd> = C, <kbd>W</kbd> = C♯, <kbd>S</kbd> = D, <kbd>E</kbd> = D♯, <kbd>D</kbd> = E, <kbd>F</kbd> = F, and so on up to <kbd>K</kbd> = C one octave up. <kbd>X</kbd> and <kbd>C</kbd> move one octave up or down. Holding a letter holds the note, like a key. (On a German keyboard, <kbd>Z</kbd> works where <kbd>Y</kbd> is on an English one.)
 - **New notes**, right under the staff, sets whether the next notes are whole, half, quarter, eighth or sixteenth notes, whether you play them on the piano or tap them on the staff. **• Dotted** makes them dotted notes (see below). **Rest** adds a silence of that length.
 - Eighth and sixteenth notes within one beat are joined by beams, as in printed music.
-- Untick **✏️ Write notes to the staff** (above the piano) to just play.
+- Untick **✏️ Write notes to the staff** (above the piano) to just play: then neither the piano nor a tap on the staff writes a note. Tapping a note still selects it, to change it or play from there.
 - The staff keeps the same height, as tall as the window allows with the piano still in sight, so the piano below it stays in place: a long song scrolls inside the staff, and it scrolls along to each note you write.
 - On a narrow screen the piano scrolls sideways by itself: to the notes of a song you open, to the keys <kbd>X</kbd> / <kbd>C</kbd> move to, and to keys played on a MIDI keyboard.
 - **⤢ Full screen** (above the piano) fills the screen with big keys, easier to play on a phone turned sideways. What you play is still written on the staff; **✕ Close**, <kbd>Esc</kbd> or Back returns.
@@ -258,7 +258,7 @@ The sound is analysed on your device and never uploaded. How: the pitch of every
 
 ## Settings
 
-**⚙️ Settings**, above the piano next to **✏️ Write notes to the staff**, opens these:
+The settings are at the top of the **🎹 Keyboard** tab, under the piano:
 
 - **Sound:** a recorded grand piano (the default), or a simple synthesizer that needs no download.
 - **Reference A4 tuning:** the frequency of the A above middle C, 440 Hz by default. Every other note follows from it: f = A4 × 2^(n/12), where n is the number of half steps from A4.

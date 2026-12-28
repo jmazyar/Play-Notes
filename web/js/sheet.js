@@ -24,7 +24,7 @@ export function render() {
     colours: $("#colours").checked,
     onSelect: select,
     onMove: moveByDrag,
-    onAdd: addAt,
+    onAdd: $("#write").checked ? addAt : null, // tapping an empty spot writes a note only while ✏️ Write is on
   });
   $("#clef").value = activePart().clef;
   const { beats, unit } = timeOf(state.song);
@@ -259,6 +259,7 @@ export function setUpSheet() {
   }
 
   $("#names").addEventListener("change", render);
+  $("#write").addEventListener("change", render); // tapping the staff writes, or not
   // Colour notes by pitch, on the staff and the piano: easier to find the key at first.
   const COLOURS = "playnotes-colours";
   $("#colours").checked = loadSetting(COLOURS) === "1";

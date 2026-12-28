@@ -184,8 +184,10 @@ test("the app works offline after the first visit", async () => {
 
 test("sound and tuning are kept, and Reset settings brings them back", async () => {
   await openApp();
+  assert.equal(await page.isVisible("#settings"), true); // on the Keyboard tab, open at first
+  await page.click('[data-tab="songs"]');
   assert.equal(await page.isVisible("#settings"), false);
-  await page.click("#settings-toggle");
+  await page.click('[data-tab="keyboard"]'); // the settings are on the Keyboard tab
   await page.selectOption("#sound", "synth");
   await page.fill("#tuning", "432");
   await page.locator("#tuning").blur(); // leaving the field takes the new tuning
@@ -194,7 +196,7 @@ test("sound and tuning are kept, and Reset settings brings them back", async () 
   assert.equal(await page.inputValue("#sound"), "synth");
   assert.equal(await page.inputValue("#tuning"), "432");
   // Reset: everything as at first (after a question), and the page loads again.
-  await page.click("#settings-toggle");
+  await page.click('[data-tab="keyboard"]'); // the settings are on the Keyboard tab
   page.once("dialog", (d) => d.accept());
   await Promise.all([page.waitForEvent("load"), page.click("#reset-settings")]);
   await page.waitForFunction(() => window.nsp);

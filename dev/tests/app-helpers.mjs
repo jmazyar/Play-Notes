@@ -58,7 +58,7 @@ export const events = (part = 0) =>
 
 /** Count what the metronome and the instrument play (start a page with this before playing). */
 export async function listenToSounds() {
-  await page.click("#settings-toggle");
+  await page.click('[data-tab="keyboard"]'); // the settings are on the Keyboard tab
   await page.selectOption("#sound", "synth");
   await page.evaluate(() => {
     window.heard = [];

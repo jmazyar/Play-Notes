@@ -193,6 +193,13 @@ test("tapping an empty spot on the staff adds a note there", async () => {
   const three = (await events()).split(" ");
   assert.equal(three.length, 3);
   assert.deepEqual(three.slice(1), two);
+  // With ✏️ Write off, tapping the staff writes nothing (like the piano), but notes can still be chosen.
+  await page.uncheck("#write");
+  await page.mouse.click(stave.x + 300, y);
+  assert.equal((await events()).split(" ").length, 3);
+  assert.equal(await page.locator("#staff .staff-add").count(), 0);
+  await page.check("#write");
+  assert.equal(await page.locator("#staff .staff-add").count(), 1);
   assert.deepEqual(errors, []);
   await page.close();
 });

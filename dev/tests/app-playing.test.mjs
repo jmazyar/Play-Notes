@@ -57,7 +57,7 @@ test("playing a scale stops the staff playback and its highlight", async () => {
 
 test("a held key keeps sounding until it is let go, like a real piano", async () => {
   await openApp();
-  await page.click("#settings-toggle");
+  await page.click('[data-tab="keyboard"]'); // the settings are on the Keyboard tab
   await page.selectOption("#sound", "synth");
   // Note when sounds start and stop.
   await page.evaluate(() => {
@@ -227,7 +227,7 @@ test("chords: hold a key and press others; a MIDI keyboard plays along", async (
   await page.click("#undo");
   assert.equal(await events(), "C4+E4+G4"); // the chord is undone in one go
   // The MIDI keyboard
-  await page.click("#settings-toggle");
+  await page.click('[data-tab="keyboard"]'); // the settings are on the Keyboard tab
   await page.click("#midi-connect");
   await page.waitForFunction(() => document.querySelector("#midi-status").textContent.includes("connected"));
   await page.evaluate(() => midiKey(0x90, 72));
@@ -269,7 +269,7 @@ test("the piano grows to have a key for every note of the song", async () => {
 
 test("the sound can be switched to the synthesizer", async () => {
   await openApp();
-  await page.click("#settings-toggle");
+  await page.click('[data-tab="keyboard"]'); // the settings are on the Keyboard tab
   await page.selectOption("#sound", "synth");
   await page.click('.key[data-midi="60"]');
   await page.selectOption("#sound", "piano");

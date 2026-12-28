@@ -411,7 +411,7 @@ label.button.primary { color: var(--on-accent); }
 
 /* ---------- 6. Piano ---------- */
 .piano-card { padding: 12px; }
-.piano-scroll { overflow-x: auto; } /* a wide piano scrolls sideways; its bar and settings stay put */
+.piano-scroll { overflow-x: auto; } /* a wide piano scrolls sideways; its bar stays put */
 .piano-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: -4px 0 6px; }
 .piano-bar-end { display: inline-flex; gap: 6px; margin-left: auto; }
 .piano-bar button { min-height: 32px; padding: 4px 10px; }
@@ -496,8 +496,9 @@ body:has(.piano-card.full) { overflow: hidden; }
 .swatch.root { background: var(--root); }
 .swatch.in-scale { background: var(--scale); }
 
-/* Settings: shown in the piano's frame by ⚙️ Settings */
-.settings { padding: 10px 12px; margin: 0 0 10px; background: var(--fill); border-radius: var(--radius-md); }
+/* Settings, at the top of the Keyboard tab */
+.settings { padding: 10px 12px; background: var(--fill); border-radius: var(--radius-md); }
+.settings::before { content: "⚙️"; }
 .settings select, .settings input[type="number"], .settings button { background: var(--card); }
 .midi-status { color: var(--muted); font-size: 0.9rem; }
 /* Listen tab: the Record button while recording */
