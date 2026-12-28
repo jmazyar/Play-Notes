@@ -225,6 +225,7 @@ export function setUpSheet() {
   document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && save());
 
   $("#clear").addEventListener("click", () => {
+    closeMoreMenu();
     if (noNotes()) return;
     setSong(emptySong(activePart().clef, state.song.time));
     showToast("The staff is empty. ↶ Undo brings the notes back.");

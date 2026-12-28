@@ -193,7 +193,7 @@ label.button.primary { color: var(--on-accent); }
 }
 .segmented button.selected { color: var(--accent-strong); }
 
-/* The main bar: Play, Stop, speed, Practice … Undo, Redo, More */
+/* The main bar: Play, Stop, Repeat, Practice … Undo, Redo, More */
 .transport { display: inline-flex; gap: 6px; }
 .transport #play { min-width: 96px; justify-content: center; }
 .transport #stop { color: var(--danger); background: var(--danger-soft); }
@@ -588,7 +588,6 @@ body:has(.piano-card.full) { overflow: hidden; }
 .settings { padding: 10px 12px; background: var(--fill); border-radius: var(--radius-md); }
 .settings::before { content: "⚙️"; }
 .settings select, .settings input[type="number"], .settings button { background: var(--card); }
-#reset-settings { order: 1; margin-left: auto; } /* at the right end of the row */
 .midi-status { color: var(--muted); font-size: 0.9rem; }
 /* Listen tab: the Record button while recording */
 #listen-record.recording { background: var(--danger); box-shadow: none; }
@@ -741,7 +740,6 @@ footer a:hover { text-decoration: underline; }
 /* Phones */
 @media (max-width: 600px) {
   .wide { display: none; }
-  #reset-settings { order: 0; } /* the first row, beside Sound */
   .narrow { display: inline; }
   .tagline { display: none; }
   main { padding: 12px 10px; gap: 12px; }

@@ -56,7 +56,8 @@ test("My songs: save a piece by name, load it again, delete it", async () => {
   page.once("dialog", (d) => d.accept("Little tune"));
   await more();
   await page.click("#save-song");
-  await page.click("#clear"); // 🗑️ on the top bar
+  await more();
+  await page.click("#clear"); // in the ⋯ More menu
   assert.equal(await events(), "");
   await page.click('[data-tab="songs"]');
   assert.equal(await page.isVisible("#my-songs"), true);
@@ -91,19 +92,22 @@ test("My songs: a new piece gets a free name, and replacing another one is asked
   const titles = () => page.evaluate(() => [...document.querySelectorAll(".my-song strong")].map((s) => s.textContent));
   await page.click('.key[data-midi="60"]');
   await save([undefined]); // "My song 1"
-  await page.click("#clear"); // 🗑️ on the top bar
+  await more();
+  await page.click("#clear"); // in the ⋯ More menu
   await page.click('.key[data-midi="62"]');
   await save([undefined]); // "My song 2"
   await page.click('[data-tab="songs"]');
   page.once("dialog", (d) => d.accept());
   await page.click('.my-song:has-text("My song 1") .song-delete');
   // A third piece: "My song 1" is free again; "My song 2" is not overwritten.
-  await page.click("#clear"); // 🗑️ on the top bar
+  await more();
+  await page.click("#clear"); // in the ⋯ More menu
   await page.click('.key[data-midi="64"]');
   await save([undefined]);
   assert.deepEqual((await titles()).sort(), ["My song 1", "My song 2"]);
   // Saving under another piece's name asks; saying no keeps it.
-  await page.click("#clear"); // 🗑️ on the top bar
+  await more();
+  await page.click("#clear"); // in the ⋯ More menu
   await page.click('.key[data-midi="65"]');
   const asked = await save(["My song 2", false]);
   assert.match(asked[1], /already in My songs/);
@@ -197,6 +201,7 @@ test("sound and tuning are kept, and Reset settings brings them back", async () 
   // Reset: everything as at first (after a question), and the page loads again.
   await page.click('[data-tab="keyboard"]'); // the settings are on the Keyboard tab
   page.once("dialog", (d) => d.accept());
+  await page.click("#more-menu summary"); // it is in the ⋯ More menu
   await Promise.all([page.waitForEvent("load"), page.click("#reset-settings")]);
   await page.waitForFunction(() => window.nsp);
   assert.equal(await page.inputValue("#sound"), "piano");

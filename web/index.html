@@ -50,7 +50,6 @@
           </div>
         </details>
         <div class="bar-end">
-          <button id="clear" aria-label="Clear the staff">🗑️<span class="wide"> Clear</span></button>
           <button id="undo" aria-label="Undo" disabled>↶</button>
           <button id="redo" aria-label="Redo" disabled>↷</button>
           <details class="menu" id="more-menu">
@@ -99,6 +98,9 @@
               <button id="export-midi">🎼 Save as MIDI file</button>
               <button id="export-png">🖼️ Save as picture (PNG)</button>
               <button id="print">🖨️ Print</button>
+              <p class="menu-title">Start over</p>
+              <button id="clear">🗑️ Clear the staff</button>
+              <button id="reset-settings">↺ Reset settings</button>
             </div>
           </details>
         </div>
@@ -209,8 +211,6 @@
         <label>Sound
           <select id="sound"><option value="piano">Piano</option></select>
         </label>
-        <!-- In the top right corner (on a phone: next to Sound) -->
-        <button id="reset-settings" aria-label="Reset settings">↺ Reset<span class="wide"> settings</span></button>
         <button id="midi-connect" hidden>🎹 Use a MIDI keyboard</button>
         <span id="midi-status" class="midi-status" role="status"></span>
         <label>Reference A4 tuning <input id="tuning" type="number" min="400" max="480" step="1" value="440"> Hz</label>
