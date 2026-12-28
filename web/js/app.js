@@ -17,6 +17,7 @@ export const state = {
   speed: 1, // a part of the song's tempo: 0.5 (🐢 half) … 1 (the song's own) … 1.5
   writeHand: 0, // the staff new notes go to: 0 the top (right hand), 1 the bottom (left hand)
   songId: null, // the sample song or "My song" on the staff, if any: scores are kept per song
+  edited: false, // its notes were changed since it was chosen (or saved): then a play-along is no best score of it
 };
 
 /** The part that new notes go to: the one with the selected note, or the chosen hand. */

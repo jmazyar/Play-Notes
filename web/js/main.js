@@ -52,8 +52,8 @@ try {
 }
 loadSharedNotes();
 showSongOnPiano();
-// The music font may still be loading on the first draw; draw again once it is ready.
-document.fonts?.ready.then(render);
+// The music font may still be loading after the first draw; then draw again once it is ready.
+if (document.fonts?.status === "loading") document.fonts.ready.then(render);
 // A new width needs new rows of staves. Only the width: a phone's address bar showing or
 // hiding while the page scrolls changes the height, and must not redraw the staff each time.
 let resizeTimer;

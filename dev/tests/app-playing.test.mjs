@@ -3,7 +3,7 @@
 // (one file of several app-*.test.mjs, which run at the same time; shared helpers in app-helpers.mjs)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { useBrowser, page, errors, URL, newPage, openApp, more, events, listenToSounds } from "./app-helpers.mjs";
+import { useBrowser, page, errors, URL, newPage, openApp, more, events, listenToSounds, pickSong, chooseSynth } from "./app-helpers.mjs";
 
 useBrowser();
 
@@ -57,8 +57,7 @@ test("playing a scale stops the staff playback and its highlight", async () => {
 
 test("a held key keeps sounding until it is let go, like a real piano", async () => {
   await openApp();
-  await page.click('[data-tab="keyboard"]'); // the settings are on the Keyboard tab
-  await page.selectOption("#sound", "synth");
+  await chooseSynth();
   // Note when sounds start and stop.
   await page.evaluate(() => {
     window.sounds = [];
@@ -100,8 +99,7 @@ test("a held key keeps sounding until it is let go, like a real piano", async ()
 
 test("songs are drawn in bars, with their time signature", async () => {
   await openApp();
-  await page.click('[data-tab="songs"]');
-  await page.click('[data-song="happy-birthday"]');
+  await pickSong("happy-birthday");
   await page.click("#stop");
   assert.equal(await page.inputValue("#time"), "3/4");
   assert.equal(await page.locator("#staff .vf-timesignature").count(), 1);
@@ -166,6 +164,27 @@ test("a loop plays its bars again and again", async () => {
   const seen = await page.evaluate(() => seen);
   assert.ok(seen.every((i) => i >= 4 && i <= 7), `only bar 2 plays: ${seen}`);
   assert.equal(await page.evaluate(() => nsp.state.playing), false);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("the bars to repeat are numbered as on the staff, a pickup as bar 0", async () => {
+  await openApp();
+  await pickSong("saints"); // 3 beats of pickup ("Oh when the"), then 4/4
+  await page.click("#stop");
+  await page.click("#loop");
+  const range = () => page.evaluate(async () => (await import("/js/playback.js")).playRange());
+  assert.equal(await page.getAttribute("#loop-from", "min"), "0");
+  assert.equal(await page.inputValue("#loop-from"), "0");
+  await more();
+  for (const [id, value] of [["#loop-to", "1"], ["#loop-from", "1"]]) {
+    await page.fill(id, value);
+    await page.dispatchEvent(id, "change");
+  }
+  assert.deepEqual(await range(), { from: 3, to: 7 }); // bar 1: the first full bar
+  await page.fill("#loop-from", "0");
+  await page.dispatchEvent("#loop-from", "change");
+  assert.deepEqual(await range(), { from: 0, to: 7 }); // with the pickup
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -267,14 +286,50 @@ test("the piano grows to have a key for every note of the song", async () => {
   await page.close();
 });
 
-test("the sound can be switched to the synthesizer", async () => {
+test("every instrument plays: single notes, held notes and chords", async () => {
   await openApp();
   await page.click('[data-tab="keyboard"]'); // the settings are on the Keyboard tab
-  await page.selectOption("#sound", "synth");
-  await page.click('.key[data-midi="60"]');
-  await page.selectOption("#sound", "piano");
-  await page.click('.key[data-midi="64"]');
-  assert.equal(await events(), "C4 E4");
+  const sounds = await page.$$eval("#sound option", (options) => options.map((o) => o.value));
+  assert.deepEqual(sounds, ["piano", "epiano", "organ", "strings", "violin", "cello", "flute", "guitar", "musicbox", "synth"]);
+  await page.uncheck("#write"); // just play
+  for (const sound of sounds) {
+    await page.selectOption("#sound", sound); // plays a chord to hear it
+    await page.click('.key[data-midi="60"]');
+    // A held chord, let go together: every note stops (nothing keeps ringing).
+    await page.evaluate(async () => {
+      const audio = await import("/js/audio.js");
+      const c = { letter: "C", accidental: "", octave: 4 }, e = { letter: "E", accidental: "", octave: 4 };
+      await Promise.all([audio.noteOn("a", c), audio.noteOn("b", e)]);
+      audio.noteOff("a");
+      audio.noteOff("b");
+      audio.stop();
+    });
+  }
+  // Each one really sounds, not too soft and not too loud: a chord rendered without speakers.
+  const levels = await page.evaluate(async (names) => {
+    const { makeInstrument } = await import("/js/audio.js");
+    const out = {};
+    for (const name of names) {
+      const buffer = await Tone.Offline(() => makeInstrument(name).triggerAttackRelease([261.63, 329.63, 392], 0.5, 0.05), 1.2);
+      const data = buffer.getChannelData(0);
+      let peak = 0, sum = 0;
+      for (const x of data) (peak = Math.max(peak, Math.abs(x))), (sum += x * x);
+      out[name] = { peak: +peak.toFixed(3), rms: +Math.sqrt(sum / data.length).toFixed(4) };
+    }
+    return out;
+  }, sounds.filter((s) => !["piano", "synth"].includes(s)));
+  for (const [name, { peak, rms }] of Object.entries(levels)) {
+    assert.ok(rms > 0.015 && rms < 0.09, `${name} is about as loud as the others (rms ${rms})`);
+    assert.ok(peak < 1, `${name} does not clip (peak ${peak})`);
+  }
+  // Playing the staff with another instrument
+  await page.check("#write");
+  for (const midi of [60, 64, 67]) await page.click(`.key[data-midi="${midi}"]`);
+  await page.selectOption("#sound", "guitar");
+  await page.click("#play");
+  await page.waitForFunction(() => nsp.state.highlight === 2);
+  await page.click("#stop");
+  assert.equal(await events(), "C4 E4 G4");
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -283,13 +338,13 @@ test("a song from the list is loaded and played", async () => {
   await openApp();
   await page.click('[data-tab="songs"]');
   assert.ok((await page.locator(".song").count()) >= 8);
-  await page.click('.song[data-song="ode-to-joy"]');
+  await pickSong("ode-to-joy");
   assert.equal(await page.inputValue("#tempo"), "100");
   assert.match(await events(0), /^E4 E4 F4 G4/);
   assert.match(await events(1), /^C3\+E3\+G3 /);
   await page.waitForFunction(() => nsp.state.highlight >= 1);
   await page.click("#stop");
-  await page.click('.song[data-song="fur-elise"]');
+  await pickSong("fur-elise");
   assert.equal(await page.evaluate(() => nsp.state.song.parts.length), 1);
   assert.match(await events(), /^E5 D#5 E5/);
   assert.equal(await page.locator(".song.selected").count(), 1);

@@ -46,6 +46,7 @@ await shoot("image", { width: 1200, height: 860 }, async (page) => {
 
 await shoot("songs", { width: 1200, height: 860 }, async (page) => {
   await page.click('[data-tab="songs"]');
+  await page.click('.song-group[data-group="classical"] summary'); // the groups start folded
   await page.click('.song[data-song="canon-in-d"]');
   await page.click("#stop");
   await page.evaluate(() => { nsp.state.highlight = 3; nsp.render(); });

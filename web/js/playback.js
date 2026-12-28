@@ -1,6 +1,6 @@
 // playback.js — playing the staff: ▶ Play and ■ Stop, 🔁 Repeat and its bars, the speed and the count-in.
 import { DURATIONS, toMidi } from "./music.js";
-import { timeline, isEmpty, songLength, barStarts } from "./song.js";
+import { timeline, isEmpty, songLength, barStarts, firstBarNumber } from "./song.js";
 import { playSong, stop, setLoop } from "./audio.js";
 import { $, state, selectedEvent, playBpm, looping, showToast } from "./app.js";
 import { showPlaying, keepPlayingInView } from "./sheet.js";
@@ -51,8 +51,8 @@ export function showCount(n) {
 function loopBars() {
   const end = songLength(state.song);
   if (!looping()) return { from: 0, to: end };
-  const starts = barStarts(state.song);
-  const first = Number($("#loop-from").value) - 1, last = Number($("#loop-to").value);
+  const starts = barStarts(state.song), base = firstBarNumber(state.song); // the numbers shown on the staff
+  const first = Number($("#loop-from").value) - base, last = Number($("#loop-to").value) - base + 1;
   return { from: starts[first] ?? 0, to: starts[last] ?? end };
 }
 /** True when Play starts at the selected note: there is one, inside the bars that play. */
@@ -78,11 +78,13 @@ function selectedStart() {
 }
 /** Keep the bars to repeat inside the song (and the whole song while 🔁 Repeat is off). */
 export function updateLoopRange() {
-  const bars = barStarts(state.song).length;
+  // Bars are numbered as on the staff: from 0 when the song starts with a pickup.
+  const lowest = firstBarNumber(state.song), highest = barStarts(state.song).length - 1 + lowest;
   const from = $("#loop-from"), to = $("#loop-to");
-  from.max = to.max = bars;
-  if (!looping() || Number(to.value) > bars || !Number(to.value)) to.value = bars;
-  from.value = Math.min(Math.max(1, Number(from.value) || 1), Number(to.value));
+  from.min = to.min = lowest;
+  from.max = to.max = highest;
+  if (!looping() || to.value === "" || Number(to.value) > highest || Number(to.value) < lowest) to.value = highest;
+  from.value = Math.min(Math.max(lowest, from.value === "" ? lowest : Number(from.value)), Number(to.value));
 }
 
 export function setUpPlayback() {

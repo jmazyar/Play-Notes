@@ -67,6 +67,10 @@ export function prettyName(note, withOctave = true) {
   return `${note.letter}${acc}${withOctave ? note.octave : ""}`;
 }
 
+/** Notes from octave 0 to 8 (C0 to B8, past both ends of a piano): higher or lower ones
+ *  cannot be written down, saved or played, so moving notes stops at these ends. */
+export const onStaffRange = (note) => note.octave >= 0 && note.octave <= 8;
+
 /** Parse "C#4", "Eb3" or "c4" into a note object. */
 export function parseNote(text, duration = "q") {
   const m = /^([A-Ga-g])(##|bb|#|b)?(-?\d)$/.exec(text.trim());
@@ -246,6 +250,19 @@ export function transposeKey(key, semitones) {
   return KEY_ON[(((pitchClass(parseNote(`${key}4`)) + semitones) % 12) + 12) % 12];
 }
 
+let everyScale; // every root with every scale, made the first time it is needed
+function allScales() {
+  everyScale ??= ROOTS.flatMap((root) =>
+    Object.entries(SCALES)
+      .filter(([key]) => key !== "chromatic")
+      .map(([key, scale]) => {
+        const scaleNotes = buildScale(root, key);
+        return { root, key, scale, rootPc: pitchClass(scaleNotes[0]), scalePcs: new Set(scaleNotes.map(pitchClass)) };
+      })
+  );
+  return everyScale;
+}
+
 /**
  * Guess which scales contain all the given notes.
  * Returns the best matches first: melodies usually end (and often start) on
@@ -258,20 +275,14 @@ export function detectScales(notes, limit = 3) {
   const lastPc = pitchClass(notes[notes.length - 1]);
   const results = [];
 
-  for (const root of ROOTS) {
-    for (const [key, scale] of Object.entries(SCALES)) {
-      if (key === "chromatic") continue;
-      const scaleNotes = buildScale(root, key);
-      const scalePcs = new Set(scaleNotes.map(pitchClass));
-      if (![...pcs].every((pc) => scalePcs.has(pc))) continue;
-      const rootPc = pitchClass(scaleNotes[0]);
-      let score = 0;
-      if (rootPc === lastPc) score += 10;
-      if (rootPc === firstPc) score += 5;
-      score -= scalePcs.size - pcs.size; // fewer unused scale notes = better fit
-      if (key === "major" || key === "naturalMinor") score += 0.5; // prefer common names
-      results.push({ root, scaleKey: key, name: `${prettyName({ letter: root[0], accidental: root.slice(1) }, false)} ${scale.name}`, score });
-    }
+  for (const { root, key, scale, rootPc, scalePcs } of allScales()) {
+    if (![...pcs].every((pc) => scalePcs.has(pc))) continue;
+    let score = 0;
+    if (rootPc === lastPc) score += 10;
+    if (rootPc === firstPc) score += 5;
+    score -= scalePcs.size - pcs.size; // fewer unused scale notes = better fit
+    if (key === "major" || key === "naturalMinor") score += 0.5; // prefer common names
+    results.push({ root, scaleKey: key, name: `${prettyName({ letter: root[0], accidental: root.slice(1) }, false)} ${scale.name}`, score });
   }
   results.sort((a, b) => b.score - a.score);
   return results.slice(0, limit);

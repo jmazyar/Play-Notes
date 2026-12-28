@@ -4,7 +4,7 @@ import { drawStaff } from "./staff.js";
 import { songToMidi } from "./midi.js";
 import { linkFor, songFromLink, download } from "./share.js";
 import { $, state, bpm, showToast, noNotes, closeMoreMenu } from "./app.js";
-import { setSong } from "./sheet.js";
+import { setSong, validSong } from "./sheet.js";
 
 async function shareLink() {
   const url = linkFor(state.song, bpm());
@@ -31,8 +31,8 @@ export function loadSharedNotes() {
   try {
     const shared = songFromLink(location.hash);
     if (!shared) return;
-    if (shared.tempo) $("#tempo").value = shared.tempo;
-    setSong(shared.song); // what was on the staff before can still be brought back with Undo
+    if (!validSong(shared.song)) throw new Error("The notes in the link are incomplete.");
+    setSong(shared.song, null, shared.tempo); // what was on the staff before can still be brought back with Undo
     showToast("These notes came with the link.");
   } catch (error) {
     console.warn(error);

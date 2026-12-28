@@ -44,6 +44,13 @@ export async function openApp() {
 export const scoreHelper = new globalThis.URL("./score.js", import.meta.url).pathname;
 
 // Opens the "More" menu, where the less common options are.
+/** Picks a sample song on the Songs tab: opens its group (they start folded), then its card. */
+export async function pickSong(id, on = page) {
+  await on.click('[data-tab="songs"]');
+  const group = on.locator(`.song-group:has([data-song="${id}"])`);
+  if (!(await group.evaluate((d) => d.open))) await group.locator("summary").click();
+  await on.click(`.song[data-song="${id}"]`);
+}
 export const more = () => page.evaluate(() => (document.querySelector("#more-menu").open = true));
 export const staffNotes = () => page.locator("#staff .vf-stavenote").count();
 // The notes of one part as text, e.g. "C4 D4+F4 R" (R is a rest).
@@ -56,10 +63,26 @@ export const events = (part = 0) =>
     part
   );
 
+/** Chooses the synthesizer sound, and waits for the chord it plays to be heard: that chord
+ *  waits for the audio to start, so on a busy machine it could come after a test starts counting. */
+export async function chooseSynth() {
+  await page.click('[data-tab="keyboard"]'); // the settings are on the Keyboard tab
+  await page.evaluate(() => {
+    window.previewed = false;
+    const proto = Tone.PolySynth.prototype, play = proto.triggerAttackRelease;
+    proto.triggerAttackRelease = function (...args) {
+      proto.triggerAttackRelease = play;
+      window.previewed = true;
+      return play.apply(this, args);
+    };
+  });
+  await page.selectOption("#sound", "synth");
+  await page.waitForFunction(() => window.previewed);
+}
+
 /** Count what the metronome and the instrument play (start a page with this before playing). */
 export async function listenToSounds() {
-  await page.click('[data-tab="keyboard"]'); // the settings are on the Keyboard tab
-  await page.selectOption("#sound", "synth");
+  await chooseSynth();
   await page.evaluate(() => {
     window.heard = [];
     const synth = Tone.Synth.prototype.triggerAttackRelease;

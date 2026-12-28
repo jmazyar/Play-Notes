@@ -139,6 +139,35 @@ test("a rest can be added", async () => {
   await page.close();
 });
 
+test("the selected notes are coloured, and choosing others does not draw the staff again", async () => {
+  await openApp();
+  for (const midi of [60, 62, 64, 65]) await page.click(`.key[data-midi="${midi}"]`);
+  const coloured = () => page.$$eval("#staff .vf-stavenote", (notes) => notes.map((n) => (n.classList.contains("selected") ? "x" : ".")).join(""));
+  const chosen = () => page.$$eval("#staff .note-target", (boxes) => boxes.map((b) => (b.classList.contains("chosen") ? "x" : ".")).join(""));
+  await page.evaluate(() => (document.querySelector("#staff svg").dataset.drawing = "first"));
+  await page.locator("#staff .note-target").nth(1).click();
+  assert.equal(await coloured(), ".x..");
+  assert.equal(await chosen(), ".x..");
+  assert.equal(await page.$eval("#staff .vf-stavenote.selected .vf-notehead *", (p) => getComputedStyle(p).fill), "rgb(224, 122, 44)");
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await coloured(), "..x.");
+  await page.keyboard.press("Shift+ArrowRight");
+  assert.equal(await coloured(), "..xx");
+  assert.match(await page.textContent("#edit-label"), /2 notes/);
+  await page.locator("#staff .note-target").nth(0).click({ modifiers: ["Shift"] }); // from there to the end of the selection
+  assert.equal(await coloured(), "xxxx");
+  assert.equal(await page.evaluate(() => document.querySelector("#staff svg").dataset.drawing), "first"); // the same drawing
+  // A change to the notes draws again, and the selection is still coloured
+  await page.keyboard.press("ArrowUp");
+  assert.equal(await page.evaluate(() => document.querySelector("#staff svg").dataset.drawing), undefined);
+  assert.equal(await coloured(), "xxxx");
+  await page.keyboard.press("Escape");
+  assert.equal(await coloured(), "....");
+  assert.equal(await chosen(), "....");
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test("a note on the staff can be tapped and changed", async () => {
   await openApp();
   for (const midi of [60, 62, 64]) await page.click(`.key[data-midi="${midi}"]`);
@@ -383,6 +412,25 @@ test("the app works when the browser blocks storage", async () => {
   await page.waitForFunction(() => window.nsp);
   await page.click('.key[data-midi="60"]');
   assert.equal(await events(), "C4");
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("notes stop at the highest and lowest octave, so the staff can always be saved", async () => {
+  await openApp();
+  await page.evaluate(() =>
+    nsp.setSong({ parts: [{ clef: "treble", events: [{ notes: [{ letter: "B", accidental: "", octave: 8 }], duration: "q" }] }] })
+  );
+  await page.locator("#staff .note-target").nth(0).click();
+  await page.keyboard.press("ArrowUp");
+  assert.equal(await events(), "B8");
+  assert.match(await page.textContent("#toast"), /as high/);
+  await page.keyboard.press("Escape");
+  await more();
+  await page.click('[data-transpose="12"]');
+  assert.equal(await events(), "B8");
+  await page.click('[data-transpose="-12"]');
+  assert.equal(await events(), "B7");
   assert.deepEqual(errors, []);
   await page.close();
 });

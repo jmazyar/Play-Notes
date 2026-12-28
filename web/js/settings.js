@@ -1,5 +1,5 @@
 // settings.js — the settings on the Keyboard tab (sound, tuning), the install button, offline support and the version.
-import { setTuning, setSound, isAppleMobile } from "./audio.js";
+import { setTuning, setSound, isAppleMobile, SOUND_NAMES, playNote } from "./audio.js";
 import { VERSION } from "./version.js";
 import { $, loadSetting, saveSetting, removeSetting } from "./app.js";
 
@@ -12,6 +12,8 @@ const TUNING = "playnotes-tuning";
 const RESET = [SOUND, TUNING, "playnotes-colours", "playnotes-welcomed", "playnotes-midi-input"];
 
 export function setUpSettings() {
+  // The instruments to choose from.
+  $("#sound").replaceChildren(...Object.entries(SOUND_NAMES).map(([value, name]) => new Option(name, value)));
   // Sound and tuning are kept for next time.
   const savedSound = loadSetting(SOUND);
   if ([...$("#sound").options].some((o) => o.value === savedSound)) $("#sound").value = savedSound;
@@ -28,6 +30,7 @@ export function setUpSettings() {
   $("#sound").addEventListener("change", (e) => {
     setSound(e.target.value);
     saveSetting(SOUND, e.target.value);
+    playNote([{ letter: "C", accidental: "", octave: 4 }, { letter: "E", accidental: "", octave: 4 }, { letter: "G", accidental: "", octave: 4 }], 0.8); // hear it
   });
   // ↺ Everything back to how it was the first time (the notes and songs stay).
   $("#reset-settings").addEventListener("click", () => {

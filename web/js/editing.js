@@ -1,9 +1,9 @@
 // editing.js — changing the notes on the staff: select, the edit bar, dragging,
 // adding by tapping, copy and paste, and the keyboard shortcuts for all of it.
-import { DURATIONS, moveStep, inKey, baseDuration, isDotted, withDot, prettyName } from "./music.js";
+import { DURATIONS, moveStep, inKey, baseDuration, isDotted, withDot, prettyName, onStaffRange } from "./music.js";
 import { playNote } from "./audio.js";
 import { $, state, activePart, selectedEvent, selectedEvents, newLength, showToast, speedLabel } from "./app.js";
-import { render, remember, undo, redo, keepNoteInView } from "./sheet.js";
+import { render, showSelection, remember, undo, redo, keepNoteInView } from "./sheet.js";
 import { playStaff, stopStaff, playsFromSelected } from "./playback.js";
 
 /** A tap on a note: select it (again: unselect). With Shift, select all notes up to it. */
@@ -13,30 +13,40 @@ export function select(part, index, extend = false) {
     // Shift: select everything from the first selected note to this one.
     const first = Math.min(now.index, index), last = Math.max(now.end ?? now.index, index);
     state.selected = { part, index: first, end: last };
-    return render();
+    return showSelection();
   }
   const same = now?.part === part && now.index === index && now.end == null;
   state.selected = same ? null : { part, index };
-  render();
+  showSelection();
   const event = selectedEvent();
   if (event?.notes.length) playNote(event.notes, 0.5);
 }
 
-/** One line or space up (+1) or down (−1), with the sharp or flat the key gives that note. */
-function moveNotes(event, steps) {
+/** The notes of an event, `steps` lines and spaces up (+) or down (−), with the sharp or flat the key gives them. */
+function movedNotes(event, steps) {
   const key = state.song.key;
-  event.notes = event.notes.map((n) => {
+  return event.notes.map((n) => {
     let moved = n;
     for (let i = 0; i < Math.abs(steps); i++) moved = moveStep(moved, Math.sign(steps));
     return key ? inKey(moved, key) : steps ? { ...moved, accidental: "" } : moved;
   });
+}
+/** Move the notes of these events; all of them, or none when one would go past the highest or lowest note. */
+function moveNotes(events, steps) {
+  const moved = events.map((e) => movedNotes(e, steps));
+  if (!moved.flat().every(onStaffRange)) {
+    showToast("That is as high (or low) as notes can go.");
+    return false;
+  }
+  events.forEach((e, i) => (e.notes = moved[i]));
+  return true;
 }
 /** A note dragged up or down on the staff (with the others selected along with it). */
 export function moveByDrag(part, index, steps) {
   const inSelection = state.selected?.part === part && index >= state.selected.index && index <= (state.selected.end ?? state.selected.index);
   if (!inSelection) state.selected = { part, index };
   remember();
-  for (const event of selectedEvents()) moveNotes(event, steps);
+  moveNotes(selectedEvents(), steps);
   render();
   const event = state.song.parts[part].events[index];
   if (event.notes.length) playNote(event.notes, 0.4);
@@ -114,7 +124,7 @@ function edit(action) {
   } else if (action === "more") {
     if (end + 1 < part.events.length) state.selected = { ...state.selected, end: end + 1 };
   } else if (action === "up" || action === "down") {
-    for (const e of events) moveNotes(e, action === "up" ? 1 : -1);
+    moveNotes(events, action === "up" ? 1 : -1);
   } else if (["#", "b", "n"].includes(action)) {
     for (const e of events) e.notes = e.notes.map((n) => ({ ...n, accidental: action === "n" ? "" : action }));
   } else if (action === "rest") {
@@ -125,7 +135,8 @@ function edit(action) {
   } else if (action === "copy") {
     return copySelection();
   }
-  render();
+  if (["done", "prev", "next", "more"].includes(action)) showSelection(); // only the selection changed
+  else render();
   const now = selectedEvent();
   if (now?.notes.length && action !== "done") playNote(now.notes, 0.4);
 }

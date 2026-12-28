@@ -203,10 +203,7 @@
       <!-- The piano's settings: sound, a MIDI keyboard, tuning -->
       <div id="settings" class="toolbar settings" aria-label="Settings">
         <label>Sound
-          <select id="sound">
-            <option value="piano">Piano</option>
-            <option value="synth">Synthesizer</option>
-          </select>
+          <select id="sound"><option value="piano">Piano</option></select>
         </label>
         <button id="midi-connect" hidden>🎹 Use a MIDI keyboard</button>
         <span id="midi-status" class="midi-status" role="status"></span>
@@ -226,9 +223,19 @@
       <div id="my-songs" hidden>
         <h3 class="list-title">My songs</h3>
         <div id="my-song-list" class="song-grid"></div>
-        <h3 class="list-title">Sample songs</h3>
       </div>
-      <div id="song-list" class="song-grid"></div>
+      <!-- Finding a sample song: by name or composer, group and level -->
+      <div class="song-filters" role="search">
+        <input id="song-search" type="search" placeholder="🔍 Search songs or composers" aria-label="Search songs or composers">
+        <div class="segmented" id="song-group" role="group" aria-label="Group">
+          <button data-group="" class="selected">All</button>
+        </div>
+        <div class="segmented" id="song-level" role="group" aria-label="Level">
+          <button data-level="" class="selected">All levels</button>
+        </div>
+      </div>
+      <div id="song-list"></div>
+      <p id="song-none" class="hint" hidden>No song matches. Try another word, or All.</p>
     </section>
 
     <section class="card tab-panel" data-panel="scales" hidden>

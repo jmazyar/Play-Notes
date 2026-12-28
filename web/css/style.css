@@ -34,6 +34,7 @@
   --success: #16803c;
   --success-soft: #e7f6ec;
   --danger: #b42318;
+  --selected: #e07a2c; /* the selected notes on the staff: warm orange */
   --danger-soft: #fdecec;
   --paper: #ffffff;
   --header-bg: rgba(255, 255, 255, 0.8);
@@ -79,7 +80,7 @@ kbd {
 .hint.first { margin-top: 0; }
 .hint.first + .toolbar { margin-top: 12px; }
 .status { margin: 12px 0 0; font-weight: 600; }
-.status.error { color: #c0705f; }
+.status.error { color: var(--danger); }
 
 /* Short labels on phones: "¼" instead of "Quarter" (see the phone media query) */
 .narrow { display: none; }
@@ -283,10 +284,13 @@ label.button.primary { color: var(--on-accent); }
 .note-target:hover { fill: rgba(62, 148, 214, 0.12); }
 .note-target.chosen { touch-action: none; cursor: ns-resize; } /* the selected note can be dragged up or down */
 #staff .vf-stavenote, #staff .vf-stavenote * { pointer-events: none; } /* taps go to the .note-target boxes */
+#staff .vf-stavenote.selected { fill: var(--selected); } /* the notes chosen to change */
+#staff .vf-stavenote.selected path { stroke: var(--selected); }
+#staff .vf-stavenote.selected .vf-notehead * { fill: var(--selected); }
 #staff .vf-stavenote.playing { fill: var(--accent-strong); } /* the note that sounds now */
 #staff .vf-stavenote.playing path { stroke: var(--accent-strong); }
 #staff .vf-stavenote.playing .vf-notehead * { fill: var(--accent-strong); } /* also over a coloured note */
-.staff-add { cursor: pointer; pointer-events: all; }
+.staff-add { cursor: pointer; pointer-events: all; stroke: none; } /* VexFlow draws in black: no outline around the tap area */
 .staff-ghost { pointer-events: none; fill: rgba(43, 123, 187, 0.35); }
 .staff-ghost text { font: 600 11px system-ui, sans-serif; fill: var(--accent-strong); }
 
@@ -507,7 +511,22 @@ body:has(.piano-card.full) { overflow: hidden; }
 #ios-hint { margin: 0; }
 
 /* ---------- 8. Songs tab ---------- */
+/* Finding a song: search, group and level */
+.song-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+#song-search { flex: 1 1 220px; font: inherit; font-size: 0.93rem; padding: 8px 14px; min-height: 40px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); color: var(--text); }
+#song-group, #song-level { flex-wrap: wrap; }
 .list-title { margin: 18px 0 0; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+/* A group of sample songs folds open and shut, so the tab stays short */
+.song-group { margin-top: 10px; border-bottom: 1px solid var(--border); }
+.song-group > summary.list-title {
+  display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 4px;
+  cursor: pointer; list-style: none; user-select: none;
+}
+.song-group > summary::-webkit-details-marker { display: none; }
+.song-group > summary::before { content: "▸"; display: inline-block; font-size: 1rem; transition: transform 0.15s; }
+.song-group[open] > summary::before { transform: rotate(90deg); }
+.song-group > summary:hover { color: var(--text); }
+.song-group > .song-grid { margin: 0 0 16px; }
 .song-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
@@ -668,6 +687,8 @@ footer a:hover { text-decoration: underline; }
   .bar-tip { display: none; }
   .tabs button { padding: 6px 2px; font-size: 0.84rem; gap: 3px; }
   .piano { height: 150px; }
+  /* The note bars take two rows here: a shorter staff, so the piano is still on the screen */
+  .staff { height: clamp(160px, 100vh - 600px, 520px); height: clamp(160px, 100svh - 600px, 520px); }
   .song-grid { grid-template-columns: 1fr; }
   .samples .sample { flex: 1 1 calc(50% - 4px); min-width: 0; white-space: normal; text-align: left; }
 }

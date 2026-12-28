@@ -1,7 +1,7 @@
 // sheet.js — the staff: drawing it, putting a song on it, undo and redo, keeping it in
 // the browser, and the ⋯ More menu's staff options (clef, time, key, hands, move all notes).
-import { DURATIONS, parseNote, toMidi, detectScales, KEYS, keyLabel } from "./music.js";
-import { emptySong, allNotes, isEmpty, barStarts, timeOf, TIME_SIGNATURES, transposeSong } from "./song.js";
+import { DURATIONS, parseNote, toMidi, detectScales, KEYS, keyLabel, onStaffRange } from "./music.js";
+import { emptySong, allNotes, isEmpty, barStarts, firstBarNumber, timeOf, TIME_SIGNATURES, transposeSong } from "./song.js";
 import { playNote } from "./audio.js";
 import { drawStaff } from "./staff.js";
 import { parseTime } from "./songs.js";
@@ -12,6 +12,14 @@ import { endPractice } from "./practice.js";
 import { forgetLastWrite, piano } from "./keyboard.js";
 
 let staffView = null; // what drawStaff returned: lights up the notes that play
+
+/** Other notes selected, the notes themselves unchanged: no need to draw the staff again. */
+export function showSelection() {
+  if (!staffView) return render();
+  staffView.setSelected(state.selected);
+  $("#clef").value = activePart().clef; // the selected note's staff
+  renderEditBar();
+}
 
 /** Draw the staff and everything that depends on the song. Call after every change. */
 export function render() {
@@ -37,10 +45,11 @@ export function render() {
   $("#add-hand").textContent = twoHands ? "✕ Remove the left hand" : "🎹 Add a left hand (bass staff)";
   updateLoopRange();
   // The piano grows when the song has notes past its keys, so every note can be played (and practised).
-  const midis = allNotes(state.song).map(toMidi);
+  const notes = allNotes(state.song);
+  const midis = notes.map(toMidi);
   piano?.fit(midis.length ? Math.min(...midis) : null, midis.length ? Math.max(...midis) : null);
 
-  const guesses = detectScales(allNotes(state.song));
+  const guesses = detectScales(notes);
   $("#scale-guess").textContent = guesses.length
     ? `These notes fit: ${guesses.map((g) => g.name).join(" · ")}`
     : isEmpty(state.song) ? "No notes yet: tap the staff, play the piano, pick a song or scale, or read an image." : "";
@@ -72,16 +81,19 @@ export function showSongOnPiano() {
   piano?.scrollTo(midis.length ? Math.round((Math.min(...midis) + Math.max(...midis)) / 2) : 60);
 }
 
-/** Put a song on the staff. `id`: the sample or saved song it is, for its best score. */
-export function setSong(song, id = null) {
+/** Put a song on the staff. `id`: the sample or saved song it is, for its best score;
+ *  `tempo`: its tempo (after remember(), so Undo brings the old tempo back too). */
+export function setSong(song, id = null, tempo = null) {
   remember();
+  if (tempo) $("#tempo").value = tempo;
   state.songId = id;
+  state.edited = false;
   stopStaff();
   state.song = song;
   state.highlight = -1;
   state.selected = null;
-  $("#loop-from").value = 1;
-  $("#loop-to").value = barStarts(song).length;
+  $("#loop-from").value = firstBarNumber(song); // the whole song (updateLoopRange keeps it inside)
+  $("#loop-to").value = barStarts(song).length - 1 + firstBarNumber(song);
   $("#practice-hint").hidden = true;
   render();
   showSongOnPiano();
@@ -104,10 +116,10 @@ function showWelcome() {
 // ---------------------------------------------------------------------------
 // Undo and redo: a copy of the song is kept before every change
 // ---------------------------------------------------------------------------
-const changes = { past: [], future: [] }; // copies of the song (and which song it is), as JSON
+const changes = { past: [], future: [] }; // copies of the song (which song it is, its tempo), as JSON
 const HISTORY_SIZE = 200;
 
-const snapshot = () => JSON.stringify({ song: state.song, songId: state.songId });
+const snapshot = () => JSON.stringify({ song: state.song, songId: state.songId, edited: state.edited, tempo: $("#tempo").value });
 
 /** Call before changing the song, so the change can be undone. */
 export function remember() {
@@ -116,6 +128,7 @@ export function remember() {
   changes.past.push(snapshot());
   if (changes.past.length > HISTORY_SIZE) changes.past.shift();
   changes.future = [];
+  state.edited = true;
   updateHistoryButtons();
 }
 function travel(from, to) {
@@ -124,7 +137,10 @@ function travel(from, to) {
   forgetLastWrite();
   to.push(snapshot());
   stopStaff();
-  ({ song: state.song, songId: state.songId } = JSON.parse(from.pop())); // its best score goes to the right song
+  const back = JSON.parse(from.pop());
+  ({ song: state.song, songId: state.songId } = back); // its best score goes to the right song
+  state.edited = back.edited ?? true;
+  if (back.tempo) $("#tempo").value = back.tempo; // a song chosen and undone takes its tempo along
   state.highlight = -1;
   state.selected = null;
   render();
@@ -150,7 +166,7 @@ function saveSoon() {
 }
 function save() {
   clearTimeout(saveTimer);
-  saveSetting(SAVED, JSON.stringify({ song: state.song, tempo: $("#tempo").value, songId: state.songId }));
+  saveSetting(SAVED, JSON.stringify({ song: state.song, tempo: $("#tempo").value, songId: state.songId, edited: state.edited }));
 }
 /** Only a song that is fully readable: a broken one would stop the staff from drawing. */
 export function validSong(song) {
@@ -173,6 +189,7 @@ export function restoreSaved() {
     if (!validSong(saved?.song)) return;
     state.song = saved.song;
     state.songId = saved.songId ?? null;
+    state.edited = saved.edited ?? false;
     if (saved.tempo) $("#tempo").value = saved.tempo;
   } catch {
     // Nothing saved, or something unreadable: start empty.
@@ -252,7 +269,9 @@ export function setUpSheet() {
   for (const button of document.querySelectorAll("[data-transpose]")) {
     button.addEventListener("click", () => {
       if (noNotes()) return;
-      change(() => (state.song = transposeSong(state.song, Number(button.dataset.transpose))));
+      const moved = transposeSong(state.song, Number(button.dataset.transpose));
+      if (!allNotes(moved).every(onStaffRange)) return showToast("The notes are already as high (or low) as they can go.");
+      change(() => (state.song = moved));
       const first = allNotes(state.song)[0];
       if (first) playNote(first, 0.4); // hear where it went
     });

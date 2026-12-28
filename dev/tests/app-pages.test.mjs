@@ -3,7 +3,7 @@
 // (one file of several app-*.test.mjs, which run at the same time; shared helpers in app-helpers.mjs)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { useBrowser, page, errors, browser, URL, newPage, openApp, more, events } from "./app-helpers.mjs";
+import { useBrowser, page, errors, browser, URL, newPage, openApp, more, events, pickSong } from "./app-helpers.mjs";
 
 useBrowser();
 
@@ -135,8 +135,7 @@ test("the tabs can be used with the arrow keys", async () => {
 
 test("a link carries the notes, and they can be saved as MIDI or a picture", async () => {
   await openApp();
-  await page.click('[data-tab="songs"]');
-  await page.click('[data-song="amazing-grace"]');
+  await pickSong("amazing-grace");
   await page.click("#stop");
   const link = await page.evaluate(async () => (await import("/js/share.js")).linkFor(nsp.state.song, 72));
   const original = await events();
@@ -202,6 +201,83 @@ test("sound and tuning are kept, and Reset settings brings them back", async () 
   await page.waitForFunction(() => window.nsp);
   assert.equal(await page.inputValue("#sound"), "piano");
   assert.equal(await page.inputValue("#tuning"), "440");
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("sample songs are grouped, folded, and found by name, composer, group and level", async () => {
+  await openApp();
+  await page.click('[data-tab="songs"]');
+  const titles = () => page.$$eval("#song-list .list-title", (h) => h.map((x) => x.textContent));
+  const shown = () => page.$$eval("#song-list .song", (cards) => cards.map((c) => c.dataset.song));
+  const open = () => page.$$eval("#song-list .song-group", (g) => g.filter((d) => d.open).map((d) => d.dataset.group));
+  assert.deepEqual((await titles()).map((t) => t.split(" · ")[0]), ["Children's songs", "Folk songs", "Holidays and celebrations", "Classical"]);
+  // The groups start folded, so the tab is short; a tap opens one
+  assert.deepEqual(await open(), []);
+  assert.equal(await page.isVisible('[data-song="twinkle"]'), false);
+  await page.click('.song-group[data-group="children"] summary');
+  assert.equal(await page.isVisible('[data-song="twinkle"]'), true);
+  // Easiest first within a group
+  const classical = await page.$$eval("#song-list .song-group:last-child .badge[class*=level-]", (b) => b.map((x) => x.textContent.split(" ")[1]));
+  assert.deepEqual(classical, [...classical].sort((a, b) => ["Beginner", "Easy", "Intermediate", "Advanced"].indexOf(a) - ["Beginner", "Easy", "Intermediate", "Advanced"].indexOf(b)));
+  // Search: words in any order, without accents, also the composer; it opens what it finds
+  await page.fill("#song-search", "danube");
+  assert.deepEqual(await shown(), ["blue-danube"]);
+  assert.deepEqual(await open(), ["classical"]);
+  await page.fill("#song-search", "frere");
+  assert.deepEqual(await shown(), ["frere-jacques"]);
+  await page.fill("#song-search", "beethoven");
+  assert.deepEqual((await shown()).sort(), ["beethoven-5", "fur-elise", "ode-to-joy"]);
+  await page.fill("#song-search", "nothing like this");
+  assert.equal(await page.isVisible("#song-none"), true);
+  // Cleared: back to how the groups were opened by hand
+  await page.fill("#song-search", "");
+  assert.deepEqual(await open(), ["children"]);
+  // A group, then a level within it
+  await page.click('#song-group [data-group="holiday"]');
+  assert.deepEqual((await titles()).map((t) => t.split(" · ")[0]), ["Holidays and celebrations"]);
+  await page.click('#song-level [data-level="Easy"]');
+  assert.ok((await shown()).length > 0);
+  for (const id of await shown()) assert.ok(["jingle-bells", "happy-birthday", "silent-night", "deck-the-halls", "we-wish-you", "joy-to-the-world", "o-christmas-tree"].includes(id));
+  assert.equal(await page.isVisible('[data-song="silent-night"]'), true);
+  await page.click('#song-group [data-group=""]');
+  await page.click('#song-level [data-level="Beginner"]');
+  assert.ok((await shown()).includes("twinkle") && !(await shown()).includes("silent-night"));
+  await page.click('#song-level [data-level=""]');
+  // A card still loads its song
+  await page.click('[data-song="twinkle"]');
+  await page.click("#stop");
+  assert.match(await events(), /^C4 C4 G4 G4 A4 A4 G4/);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("a broken link changes nothing; Undo brings back the tempo, and an edited song is marked", async () => {
+  await openApp();
+  // A link with no staves in it: a message, and the app goes on working
+  const pack = (o) => Buffer.from(JSON.stringify(o)).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  await page.goto(URL + "#notes=" + pack({ tempo: 100, time: "4/4", parts: [] }));
+  await page.waitForFunction(() => window.nsp);
+  assert.match(await page.textContent("#toast"), /could not be read/);
+  await page.click('.key[data-midi="60"]');
+  assert.equal(await events(), "C4");
+  // A song and its tempo, another one, then Undo: the first song with its own tempo
+  await pickSong("saints");
+  await page.click("#stop");
+  const saintsTempo = await page.inputValue("#tempo");
+  assert.equal(await page.evaluate(() => nsp.state.edited), false);
+  await pickSong("amazing-grace");
+  await page.click("#stop");
+  assert.notEqual(await page.inputValue("#tempo"), saintsTempo);
+  await page.click("#undo");
+  assert.equal(await page.evaluate(() => nsp.state.songId), "saints");
+  assert.equal(await page.inputValue("#tempo"), saintsTempo);
+  // A changed note: no best score for the sample any more, until it is undone
+  await page.locator("#staff .note-target").nth(0).click();
+  await page.keyboard.press("ArrowUp");
+  assert.equal(await page.evaluate(() => nsp.state.edited), true);
+  await page.click("#undo");
+  assert.equal(await page.evaluate(() => nsp.state.edited), false);
   assert.deepEqual(errors, []);
   await page.close();
 });

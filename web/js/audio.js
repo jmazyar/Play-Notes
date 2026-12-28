@@ -1,14 +1,16 @@
 // audio.js — makes sound with Tone.js (loaded from vendor/tone.js as the global `Tone`).
 //
-// Two instruments:
+// Instruments (see INSTRUMENTS below):
 //   "piano": recordings of a real grand piano (in sounds/piano), used once they are loaded;
-//   "synth": a simple electronic sound, always ready.
+//   the others are made by Tone.js from simple waves, so they need no download and are always
+//   ready: electric piano, organ, strings, flute, guitar, music box and a plain synthesizer.
 import { frequency } from "./music.js";
 import { timeline, songLength, beatsOf, barLength, clicks } from "./song.js";
 
-let synth = null;
+let synth = null; // the plain synthesizer, also used while the piano recordings load
 let piano = null;
 let click = null; // the metronome
+const made = new Map(); // the other instruments, made the first time they are played
 let pianoReady = false;
 let sound = "piano"; // which instrument to use
 let tuningA4 = 440; // reference tuning in Hz
@@ -58,14 +60,176 @@ async function ensureAudio() {
   }
 }
 
-/** The instrument to play with now. */
-function instrument() {
-  return sound === "piano" && pianoReady ? piano : synth;
+/**
+ * The instruments made from waves. Each makes something with Tone's instrument methods
+ * (triggerAttack, triggerRelease, triggerAttackRelease, releaseAll) that takes several
+ * notes at once (chords).
+ */
+const INSTRUMENTS = {
+  // Electric piano: FM, a bell-like attack that softens (like a Rhodes)
+  epiano: () => {
+    const p = new Tone.PolySynth(Tone.FMSynth, {
+      harmonicity: 3,
+      modulationIndex: 2.5,
+      oscillator: { type: "sine" },
+      modulation: { type: "sine" },
+      envelope: { attack: 0.002, decay: 1.6, sustain: 0.15, release: 0.9 },
+      modulationEnvelope: { attack: 0.002, decay: 0.4, sustain: 0.1, release: 0.5 },
+    });
+    p.volume.value = -10;
+    return p;
+  },
+  // Organ: steady pipes (a tone and its overtones) that sound as long as the key is held
+  organ: () => {
+    const p = new Tone.PolySynth(Tone.Synth, {
+      oscillator: { type: "custom", partials: [1, 0.6, 0.35, 0.25, 0, 0.15, 0, 0.1] },
+      envelope: { attack: 0.01, decay: 0.05, sustain: 1, release: 0.12 },
+    });
+    p.volume.value = -22;
+    return p;
+  },
+  // Strings: several slightly detuned saws, softened by a filter, slow to start and to fade
+  strings: () => {
+    const filter = new Tone.Filter(1800, "lowpass").toDestination();
+    const p = new Tone.PolySynth(Tone.Synth, {
+      oscillator: { type: "fatsawtooth", count: 3, spread: 18 },
+      envelope: { attack: 0.18, decay: 0.3, sustain: 0.85, release: 1.1 },
+    });
+    p.volume.value = -20;
+    p.connect(filter);
+    return { inst: p };
+  },
+  // Violin: one bright bowed string (a saw wave), the ring of the wooden body (a boost
+  // around 2.5 kHz, the top softened), a slower bow start and a singing vibrato
+  violin: () => {
+    const vibrato = new Tone.Vibrato(5.5, 0.1).toDestination();
+    const top = new Tone.Filter(4200, "lowpass").connect(vibrato);
+    const body = new Tone.Filter({ type: "peaking", frequency: 2500, Q: 1.2, gain: 6 }).connect(top);
+    const p = new Tone.PolySynth(Tone.Synth, {
+      oscillator: { type: "sawtooth" },
+      envelope: { attack: 0.09, decay: 0.2, sustain: 0.85, release: 0.35 },
+    });
+    p.volume.value = -22;
+    p.connect(body);
+    return { inst: p };
+  },
+  // Cello: the same bowed string, but warmer: the body rings lower (around 400 Hz), the
+  // top is softer, the bow starts more slowly and the vibrato is wider and slower
+  cello: () => {
+    const vibrato = new Tone.Vibrato(4.8, 0.12).toDestination();
+    const top = new Tone.Filter(2400, "lowpass").connect(vibrato);
+    const body = new Tone.Filter({ type: "peaking", frequency: 400, Q: 1, gain: 5 }).connect(top);
+    const p = new Tone.PolySynth(Tone.Synth, {
+      oscillator: { type: "sawtooth" },
+      envelope: { attack: 0.14, decay: 0.25, sustain: 0.85, release: 0.45 },
+    });
+    p.volume.value = -23;
+    p.connect(body);
+    return { inst: p };
+  },
+  // Flute: an almost pure tone, a soft start and a little vibrato
+  flute: () => {
+    const vibrato = new Tone.Vibrato(5, 0.08).toDestination();
+    const p = new Tone.PolySynth(Tone.Synth, {
+      oscillator: { type: "custom", partials: [1, 0.12, 0.04] },
+      envelope: { attack: 0.06, decay: 0.1, sustain: 0.9, release: 0.25 },
+    });
+    p.volume.value = -24;
+    p.connect(vibrato);
+    return { inst: p };
+  },
+  // Guitar: a plucked string (Karplus–Strong), one per note so chords ring together
+  guitar: () => pluckedStrings(),
+  // Music box: a high, glassy ping that dies away
+  musicbox: () => {
+    const p = new Tone.PolySynth(Tone.FMSynth, {
+      harmonicity: 7,
+      modulationIndex: 4,
+      oscillator: { type: "sine" },
+      envelope: { attack: 0.001, decay: 1.4, sustain: 0, release: 1.4 },
+      modulationEnvelope: { attack: 0.001, decay: 0.25, sustain: 0, release: 0.3 },
+    });
+    p.volume.value = -10;
+    return p;
+  },
+};
+/** The names shown in the Sound menu, in its order. */
+export const SOUND_NAMES = {
+  piano: "Piano",
+  epiano: "Electric piano",
+  organ: "Organ",
+  strings: "Strings",
+  violin: "Violin",
+  cello: "Cello",
+  flute: "Flute",
+  guitar: "Guitar",
+  musicbox: "Music box",
+  synth: "Synthesizer",
+};
+
+/**
+ * Plucked strings for chords: Tone's PluckSynth plays one note at a time, so a few of them
+ * take turns, with the same methods as Tone's other instruments.
+ */
+function pluckedStrings(voices = 6) {
+  const strings = Array.from({ length: voices }, () => {
+    const s = new Tone.PluckSynth({ attackNoise: 1.2, dampening: 3800, resonance: 0.97, release: 1 }).toDestination();
+    s.volume.value = -4;
+    return { synth: s, hz: null };
+  });
+  let next = 0;
+  const free = (hz) => strings.find((s) => s.hz === hz) ?? strings[next++ % voices];
+  return {
+    triggerAttack(hzs, time) {
+      for (const hz of [].concat(hzs)) {
+        const s = free(hz);
+        s.hz = hz;
+        s.synth.triggerAttack(hz, time);
+      }
+    },
+    triggerRelease(hzs, time) {
+      for (const hz of [].concat(hzs)) {
+        const s = strings.find((x) => x.hz === hz);
+        if (!s) continue;
+        s.synth.triggerRelease(time);
+        s.hz = null;
+      }
+    },
+    triggerAttackRelease(hzs, seconds, time) {
+      const at = time ?? Tone.now();
+      this.triggerAttack(hzs, at);
+      this.triggerRelease(hzs, at + seconds);
+    },
+    releaseAll() {
+      for (const s of strings) {
+        if (s.hz == null) continue;
+        s.synth.triggerRelease();
+        s.hz = null;
+      }
+    },
+  };
 }
 
-/** "piano" or "synth". */
+/** A new instrument made from waves (one of INSTRUMENTS), connected to the speakers. */
+export function makeInstrument(name) {
+  const built = INSTRUMENTS[name]();
+  // A PolySynth goes straight to the speakers; the others connected themselves (filter, vibrato).
+  const inst = built.inst ?? built;
+  if (!built.inst && inst.toDestination) inst.toDestination();
+  return inst;
+}
+
+/** The instrument to play with now. */
+function instrument() {
+  if (sound === "piano") return pianoReady ? piano : synth;
+  if (!INSTRUMENTS[sound]) return synth;
+  if (!made.has(sound)) made.set(sound, makeInstrument(sound));
+  return made.get(sound);
+}
+
+/** The instrument to play: one of SOUND_NAMES ("piano", "organ", …). */
 export function setSound(name) {
-  sound = name;
+  sound = name in SOUND_NAMES ? name : "piano";
 }
 
 /** Set the reference tuning (A4 = 440 Hz by default). */
@@ -212,4 +376,5 @@ export function stop() {
   part = null;
   synth?.releaseAll();
   piano?.releaseAll();
+  for (const inst of made.values()) inst.releaseAll();
 }

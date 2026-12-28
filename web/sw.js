@@ -1,7 +1,7 @@
 // sw.js — the service worker: lets the app open without internet (offline mode).
 //
-// Strategy "network first": when online you always get the newest files (handy while
-// you edit the code); when offline the last saved copy is used.
+// While developing ("dev"): network first, so you always get the newest files; offline,
+// the last saved copy. A release: its saved copy first, so it opens at once.
 // The release workflow replaces "dev" with the version number.
 const VERSION = "dev";
 const CACHE = `playnotes-${VERSION}`;
@@ -39,6 +39,7 @@ const FILES = [
   "js/crop.js",
   "js/listen.js",
   "js/listen-tab.js",
+  "js/listen-worker.js",
   "js/song.js",
   "js/songs.js",
   "js/version.js",
@@ -81,8 +82,16 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
-  event.respondWith(networkFirst(event.request));
+  // While developing, the newest files every time. A release keeps its files in its own
+  // cache, filled fresh when it is installed: it opens at once, without waiting on the
+  // network. A new release comes with a new sw.js, which the browser checks for by itself.
+  event.respondWith(VERSION === "dev" ? networkFirst(event.request) : savedFirst(event.request));
 });
+
+/** The saved copy of this release; the network for anything not saved. */
+async function savedFirst(request) {
+  return (await caches.match(request, { ignoreSearch: true })) ?? networkFirst(request);
+}
 
 /** The newest file from the network; the saved copy when offline, or when the network is very slow. */
 async function networkFirst(request) {

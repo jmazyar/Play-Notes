@@ -130,10 +130,10 @@ A note longer than what is left of its bar is drawn as two notes joined by a tie
 - **Time** sets the time signature: 2/4, 3/4, 4/4 or 6/8. The notes are grouped into bars with a bar line after each, and the number of the bar starts each line of music. 3/4 means three quarter notes in every bar, 6/8 six eighth notes, counted as two beats.
 - Songs that begin before the first full bar (a *pickup*, like the "Hap-py" before "**birth**-day") are drawn and counted that way.
 - **Metronome** clicks on every beat while playing, louder on the first beat of each bar. **Count in** clicks one bar before the music starts, and shows the count, 1 2 3 4, big over the staff, so you can come in on time.
-- **🔁 Repeat** plays again and again until **■ Stop**. In **⋯ More**, choose the bars to repeat, such as "bars 3 to 4" for a hard spot, and lower the speed to practise it slowly. With a note selected, it repeats from that note. Switching Repeat off while it plays lets the music play to the end.
+- **🔁 Repeat** plays again and again until **■ Stop**. In **⋯ More**, choose the bars to repeat, such as "bars 3 to 4" for a hard spot (the numbers at the start of each line; a song that starts before its first full bar has those notes as bar 0), and lower the speed to practise it slowly. With a note selected, it repeats from that note. Switching Repeat off while it plays lets the music play to the end.
 - **🎯 Practice** offers two ways to practise, for the **right hand**, the **left hand** or **both** when there are two staves (within the repeated bars when Repeat is on):
   - **⏳ Wait for me** lights up the next note on the staff and its key on the piano, and goes on only when you play that key. A wrong key flashes red. No hurry.
-  - **🎵 Play along** plays the music without your part, after a bar of count-in; you play your part in time. Notes played less than a quarter second early or late count. At the end you get a score and up to three stars ⭐⭐⭐; the best score of each song shows on its card in the Songs tab. Try ½× speed first.
+  - **🎵 Play along** plays the music without your part, after a bar of count-in; you play your part in time. Notes played less than a quarter second early or late count. At the end you get a score and up to three stars ⭐⭐⭐; the best score of each song shows on its card in the Songs tab (only while its notes are as they came: a changed song gets no best score). Try ½× speed first.
 
 ## Sharing and saving
 
@@ -167,6 +167,8 @@ A note longer than what is left of its bar is drawn as two notes joined by a tie
 
 The **Songs** tab has short pieces to start with. Pick one: its notes appear on the staff, the tempo is set, and it plays. Then change notes, slow it down, or play along on the piano.
 
+The songs are grouped: children's songs, folk songs, holidays and celebrations, and classical, easiest first in each group. The groups start folded, so the list stays short: tap a group's name to open it. Type in the 🔍 search box to find a song by its name or composer (accents don't matter: "frere" finds Frère Jacques), or show one group, or one level (★ Beginner to ★★★★ Advanced); the groups with matching songs open by themselves.
+
 | Song | By | Level |
 | --- | --- | --- |
 | Twinkle, Twinkle, Little Star | Traditional | ★ Beginner |
@@ -179,6 +181,7 @@ The **Songs** tab has short pieces to start with. Pick one: its notes appear on 
 | Old MacDonald Had a Farm | Traditional | ★ Beginner |
 | Au Clair de la Lune | Traditional | ★ Beginner |
 | Yankee Doodle | Traditional | ★ Beginner |
+| This Old Man | Traditional | ★ Beginner |
 | Ode to Joy (two hands) | Ludwig van Beethoven | ★★ Easy |
 | Amazing Grace (opening) | Traditional | ★★ Easy |
 | Jingle Bells (chorus) | James Lord Pierpont | ★★ Easy |
@@ -187,18 +190,31 @@ The **Songs** tab has short pieces to start with. Pick one: its notes appear on 
 | Silent Night | Franz Xaver Gruber | ★★ Easy |
 | Auld Lang Syne | Traditional | ★★ Easy |
 | Oh! Susanna | Stephen Foster | ★★ Easy |
+| Pop Goes the Weasel | Traditional | ★★ Easy |
+| Arirang | Korean folk song | ★★ Easy |
+| Sakura Sakura | Japanese folk song | ★★ Easy |
+| Scarborough Fair | Traditional | ★★ Easy |
 | Deck the Halls | Traditional | ★★ Easy |
 | We Wish You a Merry Christmas | Traditional | ★★ Easy |
+| Joy to the World | Lowell Mason | ★★ Easy |
+| O Christmas Tree (O Tannenbaum) | Traditional | ★★ Easy |
 | Largo (Going Home) | Antonín Dvořák | ★★ Easy |
 | The Blue Danube (waltz theme) | Johann Strauss II | ★★ Easy |
-| Serenade for Strings, Waltz (opening) | Pyotr Ilyich Tchaikovsky | ★★ Easy |
+| Serenade for Strings, Waltz (theme) | Pyotr Ilyich Tchaikovsky | ★★ Easy |
+| Can-can (Galop infernal) | Jacques Offenbach | ★★ Easy |
 | Minuet in G | Christian Petzold | ★★★ Intermediate |
 | Greensleeves | Traditional | ★★★ Intermediate |
+| Shenandoah | Traditional | ★★★ Intermediate |
+| Londonderry Air (Danny Boy) | Irish traditional | ★★★ Intermediate |
 | Für Elise (opening) | Ludwig van Beethoven | ★★★ Intermediate |
 | Canon in D (two hands) | Johann Pachelbel | ★★★ Intermediate |
 | In the Hall of the Mountain King (opening) | Edvard Grieg | ★★★ Intermediate |
 | Trumpet Concerto, Finale (theme) | Joseph Haydn | ★★★ Intermediate |
 | Symphony No. 5 (opening) | Ludwig van Beethoven | ★★★ Intermediate |
+| Morning Mood (Peer Gynt) | Edvard Grieg | ★★★ Intermediate |
+| Swan Lake, Swan theme | Pyotr Ilyich Tchaikovsky | ★★★ Intermediate |
+| Spring, from The Four Seasons (opening) | Antonio Vivaldi | ★★★ Intermediate |
+| William Tell Overture, Finale (theme) | Gioachino Rossini | ★★★ Intermediate |
 | Eine kleine Nachtmusik (opening) | Wolfgang Amadeus Mozart | ★★★★ Advanced |
 | Rondo alla Turca (opening) | Wolfgang Amadeus Mozart | ★★★★ Advanced |
 | Prelude in C (opening, two hands) | Johann Sebastian Bach | ★★★★ Advanced |
@@ -260,7 +276,7 @@ The sound is analysed on your device and never uploaded. How: the pitch of every
 
 The settings are at the top of the **🎹 Keyboard** tab, under the piano:
 
-- **Sound:** a recorded grand piano (the default), or a simple synthesizer that needs no download.
+- **Sound:** a recorded grand piano (the default), or an instrument made by the synthesizer, which needs no download: electric piano, organ, strings, violin, cello, flute, guitar, music box or a plain synthesizer. Choosing one plays a short chord to hear it. Every sound plays the keyboard, the songs, Play along and the scales.
 - **Reference A4 tuning:** the frequency of the A above middle C, 440 Hz by default. Every other note follows from it: f = A4 × 2^(n/12), where n is the number of half steps from A4.
 - **🎹 Use a MIDI keyboard:** play the app from a real keyboard plugged in by USB (Chrome, Edge, Firefox; not Safari). It is connected again by itself next time.
 - **↺ Reset settings:** puts the sound, tuning, note colours, the MIDI keyboard and the first-visit welcome back to how they were at first. The notes on the staff, My songs and scores stay.
@@ -286,10 +302,11 @@ The whole app is in the [web](web/) folder. It is plain HTML, CSS and JavaScript
 | [web/js/practice.js](web/js/practice.js) | 🎯 Practice: Wait for me, and Play along with its score |
 | [web/js/keyboard.js](web/js/keyboard.js) | Playing the piano writes notes and chords; note lengths and rests; USB keyboards |
 | [web/js/tabs.js](web/js/tabs.js) | The tab bar, and the Scales tab |
-| [web/js/songs-tab.js](web/js/songs-tab.js) | The Songs tab: sample songs, My songs and best scores |
+| [web/js/songs-tab.js](web/js/songs-tab.js) | The Songs tab: sample songs in groups, search and filters, My songs and best scores |
 | [web/js/image-tab.js](web/js/image-tab.js) | The Image tab: choosing, cropping and reading a picture |
 | [web/js/listen-tab.js](web/js/listen-tab.js) | The Listen tab: a microphone recording or a sound file → notes |
 | [web/js/listen.js](web/js/listen.js) | From sound to notes: pitch (YIN), notes, tempo, key and note lengths |
+| [web/js/listen-worker.js](web/js/listen-worker.js) | Runs listen.js in the background, so the page stays responsive |
 | [web/js/sharing.js](web/js/sharing.js) | Links that carry the notes (both ways), printing, MIDI and picture downloads |
 | [web/js/settings.js](web/js/settings.js) | Sound and tuning, the install button, offline support |
 | [web/js/music.js](web/js/music.js) | Music theory: notes, frequencies, scales, scale spelling and detection |
@@ -299,7 +316,7 @@ The whole app is in the [web](web/) folder. It is plain HTML, CSS and JavaScript
 | [web/js/songs.js](web/js/songs.js) | The sample songs of the Songs tab |
 | [web/js/hints.js](web/js/hints.js) | The 💡 hint bubbles: what each button and option means |
 | [web/js/midi-input.js](web/js/midi-input.js) | Playing from a USB keyboard (Web MIDI) |
-| [web/js/audio.js](web/js/audio.js) | Sound, with Tone.js and recorded piano notes; the metronome and loops |
+| [web/js/audio.js](web/js/audio.js) | Sound, with Tone.js and recorded piano notes; the synthesized instruments; the metronome and loops |
 | [web/js/staff.js](web/js/staff.js) | Draws notes on the staff, with VexFlow |
 | [web/js/piano.js](web/js/piano.js) | The on-screen piano and the computer keyboard |
 | [web/js/omr.js](web/js/omr.js) | Optical music recognition: finds notes and rests in a picture |

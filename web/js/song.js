@@ -34,6 +34,9 @@ export const barLength = (song) => (timeOf(song).beats * 4) / timeOf(song).unit;
 /** The beat you count and the metronome clicks: a quarter, or a dotted quarter in 6/8. */
 export const countLength = (song) => (timeOf(song).unit === 8 ? 1.5 : 4 / timeOf(song).unit);
 
+/** The number of the first bar, as the staff shows it: 0 for a pickup (the notes before the first full bar), else 1. */
+export const firstBarNumber = (song) => (song.pickup ? 0 : 1);
+
 /** When each bar starts, in beats: [0, pickup, pickup + one bar, …] until the song ends. */
 export function barStarts(song) {
   const length = barLength(song);

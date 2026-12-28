@@ -134,8 +134,8 @@ function finishPlayAlong() {
   const { hit, total } = practice.along;
   const score = Math.round((100 * hit) / total);
   const stars = starsFor(score);
-  // A best score counts for the whole song only, not for a few looped bars.
-  const best = state.songId != null && !looping() && recordScore(state.songId, score);
+  // A best score counts for the whole song only, as it was chosen: not for a few looped bars, or changed notes.
+  const best = state.songId != null && !state.edited && !looping() && recordScore(state.songId, score);
   showHint(
     `${"⭐".repeat(stars) || "🙂"} ${score}%: ${hit} of ${total} notes on time.` +
       (best ? " A new best!" : "") +

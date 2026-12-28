@@ -9,8 +9,17 @@
 // Sharps and flats are written on every note (F#4, Bb3), even when the key signature
 // has them. time is the time signature ("3/4"); pickup the beats before the first full
 // bar; key the key signature by its major key ("D": two sharps).
+// group is where the song is listed on the Songs tab (see GROUPS).
 import { parseNote, toMidi, DURATIONS, KEYS } from "./music.js";
 import { timeOf } from "./song.js";
+
+/** The groups of the Songs tab, in their order. */
+export const GROUPS = {
+  children: "Children's songs",
+  folk: "Folk songs",
+  holiday: "Holidays and celebrations",
+  classical: "Classical",
+};
 
 export const SONGS = [
   {
@@ -18,6 +27,7 @@ export const SONGS = [
     title: "Twinkle, Twinkle, Little Star",
     by: "Traditional",
     level: "Beginner",
+    group: "children",
     tempo: 100,
     time: "4/4",
     parts: [
@@ -35,6 +45,7 @@ export const SONGS = [
     title: "Mary Had a Little Lamb",
     by: "Traditional",
     level: "Beginner",
+    group: "children",
     tempo: 110,
     time: "4/4",
     parts: [
@@ -49,6 +60,7 @@ export const SONGS = [
     title: "Frère Jacques",
     by: "Traditional",
     level: "Beginner",
+    group: "children",
     tempo: 110,
     time: "4/4",
     parts: [
@@ -65,6 +77,7 @@ export const SONGS = [
     title: "When the Saints Go Marching In",
     by: "Traditional",
     level: "Beginner",
+    group: "folk",
     tempo: 140,
     time: "4/4",
     pickup: 3,
@@ -80,6 +93,7 @@ export const SONGS = [
     title: "Hot Cross Buns",
     by: "Traditional",
     level: "Beginner",
+    group: "children",
     tempo: 100,
     time: "4/4",
     parts: [
@@ -99,6 +113,7 @@ export const SONGS = [
     title: "Row, Row, Row Your Boat",
     by: "Traditional",
     level: "Beginner",
+    group: "children",
     tempo: 90,
     time: "6/8",
     parts: [
@@ -115,6 +130,7 @@ export const SONGS = [
     title: "London Bridge Is Falling Down",
     by: "Traditional",
     level: "Beginner",
+    group: "children",
     tempo: 110,
     time: "4/4",
     parts: [
@@ -131,6 +147,7 @@ export const SONGS = [
     title: "Old MacDonald Had a Farm",
     by: "Traditional",
     level: "Beginner",
+    group: "children",
     tempo: 120,
     time: "4/4",
     parts: [
@@ -147,6 +164,7 @@ export const SONGS = [
     title: "Au Clair de la Lune",
     by: "Traditional",
     level: "Beginner",
+    group: "children",
     tempo: 100,
     time: "4/4",
     parts: [
@@ -163,6 +181,7 @@ export const SONGS = [
     title: "Yankee Doodle",
     by: "Traditional",
     level: "Beginner",
+    group: "children",
     tempo: 120,
     time: "4/4",
     parts: [
@@ -179,6 +198,7 @@ export const SONGS = [
     title: "Ode to Joy",
     by: "Ludwig van Beethoven",
     level: "Easy",
+    group: "classical",
     tempo: 100,
     time: "4/4",
     parts: [
@@ -201,6 +221,7 @@ export const SONGS = [
     title: "Amazing Grace (opening)",
     by: "Traditional",
     level: "Easy",
+    group: "folk",
     tempo: 90,
     time: "3/4",
     key: "G",
@@ -217,6 +238,7 @@ export const SONGS = [
     title: "Jingle Bells (chorus)",
     by: "James Lord Pierpont",
     level: "Easy",
+    group: "holiday",
     tempo: 130,
     time: "4/4",
     parts: [
@@ -235,6 +257,7 @@ export const SONGS = [
     title: "Happy Birthday to You",
     by: "Mildred J. Hill",
     level: "Easy",
+    group: "holiday",
     tempo: 100,
     time: "3/4",
     pickup: 1,
@@ -252,6 +275,7 @@ export const SONGS = [
     title: "Lullaby (Wiegenlied)",
     by: "Johannes Brahms",
     level: "Easy",
+    group: "classical",
     tempo: 80,
     time: "3/4",
     pickup: 1,
@@ -269,6 +293,7 @@ export const SONGS = [
     title: "Silent Night",
     by: "Franz Xaver Gruber",
     level: "Easy",
+    group: "holiday",
     tempo: 80,
     time: "3/4",
     parts: [
@@ -286,6 +311,7 @@ export const SONGS = [
     title: "Auld Lang Syne",
     by: "Traditional",
     level: "Easy",
+    group: "folk",
     tempo: 90,
     time: "4/4",
     pickup: 1,
@@ -303,6 +329,7 @@ export const SONGS = [
     title: "Oh! Susanna",
     by: "Stephen Foster",
     level: "Easy",
+    group: "folk",
     tempo: 110,
     time: "4/4",
     pickup: 1,
@@ -316,10 +343,142 @@ export const SONGS = [
     ],
   },
   {
+    id: "pop-goes-the-weasel",
+    title: "Pop Goes the Weasel",
+    by: "Traditional",
+    level: "Easy",
+    group: "children",
+    tempo: 140,
+    time: "6/8",
+    pickup: 0.5,
+    parts: [
+      {
+        clef: "treble",
+        notes:
+          "G4/8 C5/q C5/8 D5/q D5/8 E5/8 G5 E5 C5/q G4/8 C5/q C5/8 D5/q F5/8 E5/q. C5/q G4/8 " +
+          "C5/q C5/8 D5/q D5/8 E5/8 G5 E5 C5/q. A5/q R/8 D5/q F5/8 E5/q. C5/q",
+      },
+    ],
+  },
+  {
+    id: "this-old-man",
+    title: "This Old Man",
+    by: "Traditional",
+    level: "Beginner",
+    group: "children",
+    tempo: 110,
+    time: "2/4",
+    parts: [
+      {
+        clef: "treble",
+        notes:
+          "G4/q E4 G4/h G4/q E4 G4/h A4/q G4 F4 E4 D4 E4 F4/q E4/8 F4 G4/q C4 C4/8 C4 C4/q " +
+          "C4/8 D4 E4 F4 G4/h G4/q D4 D4 F4 E4 D4 C4/h",
+      },
+    ],
+  },
+  {
+    id: "arirang",
+    title: "Arirang",
+    by: "Korean folk song",
+    level: "Easy",
+    group: "folk",
+    tempo: 90,
+    time: "3/4",
+    key: "F",
+    parts: [
+      {
+        clef: "treble",
+        notes:
+          "C4/q. D4/8 C4 D4 F4/q. G4/8 F4 G4 A4/q G4/8 A4 F4 D4 C4/q. D4/8 C4 D4 F4/q. G4/8 F4 G4 " +
+          "A4/8 G4 F4 D4 C4 D4 F4/q. G4/8 F4/q F4/h R/q C5/h C5/q C5/q A4 G4 A4/q G4/8 A4 F4 D4 " +
+          "C4/q. D4/8 C4 D4 F4/q. G4/8 F4 G4 A4/8 G4 F4 D4 C4 D4 F4/q. G4/8 F4/q F4/h R/q",
+      },
+    ],
+  },
+  {
+    id: "sakura",
+    title: "Sakura Sakura",
+    by: "Japanese folk song",
+    level: "Easy",
+    group: "folk",
+    tempo: 72,
+    time: "4/4",
+    parts: [
+      {
+        clef: "treble",
+        notes:
+          "A4/q A4 B4/h A4/q A4 B4/h A4/q B4 C5 B4 A4/q B4/8 A4 F4/h E4/q C4 E4 F4 " +
+          "E4/q E4/8 C4 B3/h A4/q B4 C5 B4 A4/q B4/8 A4 F4/h E4/q C4 E4 F4 E4/q E4/8 C4 B3/h " +
+          "A4/q A4 B4/h A4/q A4 B4/h E4/q F4 B4/8 A4 F4/q E4/h R/h",
+      },
+    ],
+  },
+  {
+    id: "scarborough-fair",
+    title: "Scarborough Fair",
+    by: "Traditional",
+    level: "Easy",
+    group: "folk",
+    tempo: 100,
+    time: "3/4",
+    parts: [
+      {
+        clef: "treble",
+        notes:
+          "D4/h D4/q A4/h A4/q E4/q. F4/8 E4/q D4/h. R/q A4 C5 D5/h C5/q A4/q B4 G4 A4/h D5/q " +
+          "D5/h D5/q C5/h A4/q A4/q G4 F4 E4/q C4/h D4/h A4/q G4/h F4/q E4/q D4 C4 D4/h.",
+      },
+    ],
+  },
+  {
+    id: "shenandoah",
+    title: "Shenandoah",
+    by: "Traditional",
+    level: "Intermediate",
+    group: "folk",
+    tempo: 72,
+    time: "4/4",
+    pickup: 1,
+    key: "G",
+    parts: [
+      {
+        clef: "treble",
+        notes:
+          "D4/q G4/8 G4 G4/q. A4/8 B4 C5 E5/8 D5/h R/8 G5 F#5 E5/h R/8 D5 E5 D5 B4/8 D5/h R/8 D5/q " +
+          "E5/8 E5 E5/q. B4/8 D5 B4 A4/8 G4/h R/8 A4/q B4/h R/8 G4 B4 E5 D5/h. G4/8 A4 " +
+          "B4/h R/8 G4 A4/q G4/h.",
+      },
+    ],
+  },
+  {
+    id: "londonderry-air",
+    title: "Londonderry Air (Danny Boy)",
+    by: "Irish traditional",
+    level: "Intermediate",
+    group: "folk",
+    tempo: 70,
+    time: "4/4",
+    pickup: 1.5,
+    key: "F",
+    parts: [
+      {
+        clef: "treble",
+        notes:
+          "E4/8 F4 G4 A4/q. G4/8 A4 D5 C5 A4 G4/8 F4 D4/q R/8 F4 A4 Bb4 C5/q. D5/8 C5 A4 F4 A4 " +
+          "G4/h R/8 E4 F4 G4 A4/q. G4/8 A4 D5 C5 A4 G4/8 F4 D4/q R/8 E4 F4 G4 " +
+          "A4/q. Bb4/8 A4 G4 F4 G4 F4/h R/8 C5 D5 E5 F5/q. E5/8 E5 D5 C5 A4 " +
+          "C5/8 A4 F4/q R/8 C5 D5 E5 F5/q. E5/8 E5 D5 C5 A4 G4/h R/8 C5 C5 C5 " +
+          "A5/q. G5/8 G5 F5 D5 F5 C5/8 A4 F4/q R/8 E4 F4 G4 A4/8 D5 C5 A4 G4 F4 D4 E4 F4/h R/8",
+      },
+    ],
+  },
+  {
     id: "deck-the-halls",
     title: "Deck the Halls",
     by: "Traditional",
     level: "Easy",
+    group: "holiday",
     tempo: 110,
     time: "4/4",
     parts: [
@@ -338,6 +497,7 @@ export const SONGS = [
     title: "We Wish You a Merry Christmas",
     by: "Traditional",
     level: "Easy",
+    group: "holiday",
     tempo: 110,
     time: "3/4",
     pickup: 1,
@@ -351,10 +511,150 @@ export const SONGS = [
     ],
   },
   {
+    id: "joy-to-the-world",
+    title: "Joy to the World",
+    by: "Lowell Mason",
+    level: "Easy",
+    group: "holiday",
+    tempo: 84,
+    time: "2/4",
+    parts: [
+      {
+        clef: "treble",
+        notes:
+          "C5/q B4/8. A4/16 G4/q. F4/8 E4/q D4 C4/q. G4/8 A4/q. A4/8 B4/q. B4/8 C5/q. C5/8 " +
+          "C5/8 B4 A4 G4 G4/8. F4/16 E4/8 C5 C5/8 B4 A4 G4 G4/8. F4/16 E4/8 E4 E4/8 E4 E4 E4/16 F4 " +
+          "G4/q. F4/16 E4 D4/8 D4 D4 D4/16 E4 F4/q. E4/16 D4 C4/8 C5/q A4/8 G4/8. F4/16 E4/8 F4 " +
+          "E4/q D4 C4/h",
+      },
+    ],
+  },
+  {
+    id: "o-christmas-tree",
+    title: "O Christmas Tree (O Tannenbaum)",
+    by: "Traditional",
+    level: "Easy",
+    group: "holiday",
+    tempo: 90,
+    time: "3/4",
+    pickup: 1,
+    key: "G",
+    parts: [
+      {
+        clef: "treble",
+        notes:
+          "D4/q G4/8. G4/16 G4/q A4 B4/8. B4/16 B4/q. B4/8 A4/8 B4 C5/q F#4 A4/q G4 D4 " +
+          "G4/8. G4/16 G4/q A4 B4/8. B4/16 B4/q. B4/8 A4/8 B4 C5/q F#4 A4/q G4 R/8 D5/8 " +
+          "D5/8 B4 E5/q. D5/8 D5/8 C5 C5/q. C5/8 C5/8 A4 D5/q. C5/8 C5/8 B4 B4/q D4 " +
+          "G4/8. G4/16 G4/q A4 B4/8. B4/16 B4/q. B4/8 A4/8 B4 C5/q F#4 A4/q G4",
+      },
+    ],
+  },
+  {
+    id: "can-can",
+    title: "Can-can (Galop infernal)",
+    by: "Jacques Offenbach",
+    level: "Easy",
+    group: "classical",
+    tempo: 160,
+    time: "4/4",
+    parts: [
+      {
+        clef: "treble",
+        notes:
+          "C4/h D4/8 F4 E4 D4 G4/q G4 G4/8 A4 E4 F4 D4/q D4 D4/8 F4 E4 D4 C4/8 C5 B4 A4 G4 F4 E4 D4 " +
+          "C4/h D4/8 F4 E4 D4 G4/q G4 G4/8 A4 E4 F4 D4/q D4 D4/8 F4 E4 D4 C4/8 G4 D4 E4 C4/h",
+      },
+    ],
+  },
+  {
+    id: "morning-mood",
+    title: "Morning Mood (Peer Gynt)",
+    by: "Edvard Grieg",
+    level: "Intermediate",
+    group: "classical",
+    tempo: 90,
+    time: "6/8",
+    parts: [
+      {
+        clef: "treble",
+        notes:
+          "G5/8 E5 D5 C5 D5 E5 G5/8 E5 D5 C5 D5/16 E5 D5 E5 G5/8 E5 G5 A5 E5 A5 G5/8 E5 D5 C5/q R/8 " +
+          "G4/8 E4 D4 C4 D4 E4 G4/8 E4 D4 C4 D4/16 E4 D4 E4 G4/8 E4 G4 A4 E4 A4 B4/8 G#4 F#4 E4/q.",
+      },
+    ],
+  },
+  {
+    id: "swan-lake",
+    title: "Swan Lake, Swan theme",
+    by: "Pyotr Ilyich Tchaikovsky",
+    level: "Intermediate",
+    group: "classical",
+    tempo: 72,
+    time: "4/4",
+    parts: [
+      {
+        clef: "treble",
+        notes:
+          "E5/h A4/8 B4 C5 D5 E5/q. C5/8 E5/q. C5/8 E5/q. A4/8 C5 A4 F4 C5 A4/h R/8 D5 C5 B4 " +
+          "E5/h A4/8 B4 C5 D5 E5/q. C5/8 E5/q. C5/8 E5/q. A4/8 C5 A4 F4 C5 A4/h. A4/q " +
+          "B4/q C5 D5 E5/8 F5 G5/q. F5/8 E5/q F5/8 G5 A5/q. G5/8 F5/q G5/8 A5 " +
+          "B5/q. A5/8 E5 C5 B4 A4",
+      },
+    ],
+  },
+  {
+    id: "vivaldi-spring",
+    title: "Spring, from The Four Seasons (opening)",
+    by: "Antonio Vivaldi",
+    level: "Intermediate",
+    group: "classical",
+    tempo: 100,
+    time: "4/4",
+    pickup: 0.5,
+    parts: [
+      {
+        clef: "treble",
+        notes:
+          "C5/8 E5/8 E5 E5 D5/16 C5 G5/q. G5/16 F5 E5/8 E5 E5 D5/16 C5 G5/q. G5/16 F5 " +
+          "E5/8 F5/16 G5 F5/8 E5 D5 B4 G4 C5 E5/8 E5 E5 D5/16 C5 G5/q. G5/16 F5 " +
+          "E5/8 E5 E5 D5/16 C5 G5/q. G5/16 F5 E5/8 F5/16 G5 F5/8 E5 D5/q R/8 C5/8 " +
+          "G5/8 F5/16 E5 F5/8 G5 A5 G5/q C5/8 G5/8 F5/16 E5 F5/8 G5 A5 G5/q C5/8 " +
+          "A5/8 G5/q F5/8 E5 D5/16 C5 D5/q C5/q R/8 C5/8 G5 F5/16 E5 F5/8 G5 " +
+          "A5/8 G5/q C5/8 G5 F5/16 E5 F5/8 G5 A5/8 G5/q C5/8 A5 G5/q F5/8 " +
+          "E5/8 D5/16 C5 D5/q C5/q R/8",
+      },
+    ],
+  },
+  {
+    id: "william-tell",
+    title: "William Tell Overture, Finale (theme)",
+    by: "Gioachino Rossini",
+    level: "Intermediate",
+    group: "classical",
+    tempo: 120,
+    time: "2/4",
+    pickup: 0.5,
+    parts: [
+      {
+        clef: "treble",
+        notes:
+          "G4/16 G4 G4/8 G4/16 G4 G4/8 G4/16 G4 C5/8 D5 E5 G4/16 G4 G4/8 G4/16 G4 C5/8 E5/16 E5 " +
+          "D5/8 B4 G4 G4/16 G4 G4/8 G4/16 G4 G4/8 G4/16 G4 C5/8 D5 E5 C5/16 E5 G5/q R/16 F5 E5 D5 " +
+          "C5/8 E5 C5 E5/16 E5 E5/8 E5/16 E5 E5/8 E5/16 E5 E5/8 A5 E5 A5 E5/8 A5 E5 D5 " +
+          "C5/8 B4 A4 E5/16 E5 E5/8 E5/16 E5 E5/8 E5/16 E5 E5/8 A5 E5 A5 E5/8 A5 G5 F#5 " +
+          "G5/8 F#5 G5 G4/16 G4 G4/8 G4/16 G4 G4/8 G4/16 G4 C5/8 D5 E5 G4/16 G4 " +
+          "G4/8 G4/16 G4 C5/8 E5/16 E5 D5/8 B4 G4 G4/16 G4 G4/8 G4/16 G4 G4/8 G4/16 G4 " +
+          "C5/8 D5 E5 C5/16 E5 G5/q R/16 F5 E5 D5 C5/8 E5 C5",
+      },
+    ],
+  },
+  {
     id: "largo-new-world",
     title: "Largo (Going Home)",
     by: "Antonín Dvořák",
     level: "Easy",
+    group: "classical",
     tempo: 60,
     time: "4/4",
     parts: [
@@ -371,6 +671,7 @@ export const SONGS = [
     title: "The Blue Danube (waltz theme)",
     by: "Johann Strauss II",
     level: "Easy",
+    group: "classical",
     tempo: 150,
     time: "3/4",
     pickup: 1,
@@ -388,16 +689,22 @@ export const SONGS = [
   },
   {
     id: "tchaikovsky-waltz",
-    title: "Serenade for Strings, Waltz (opening)",
+    title: "Serenade for Strings, Waltz (theme)",
     by: "Pyotr Ilyich Tchaikovsky",
     level: "Easy",
+    group: "classical",
     tempo: 140,
     time: "3/4",
     key: "G",
     parts: [
       {
         clef: "treble",
-        notes: "R/q B3 C4 D4 E4 F#4 G4/h A4/q B4/8 R/8 D4/h R/q G4 A4 B4 A4 B4 D5/8 R/8 G4/q B4 A4/h.",
+        // The opening waltz theme, bars 1–20 (from Tchaikovsky's own piano duet arrangement and
+        // Auer's violin arrangement). A D5 held over the bar line ends there, then a rest.
+        notes:
+          "R/q B3 C4 D4 E4 F#4 G4/h A4/q B4/8 R/8 D4/h R/q G4 A4 B4 A4 B4 D5/8 R/8 G4/q B4 A4/h. " +
+          "R/q A4 B4 C5 B4 C5 E5/8 R/8 A4/q C5 B4/8 R/8 D5/h R/q C#5 B4 A4 G#4 A4 B4/8 R/8 C#4/q B4 " +
+          "A4/8 R/8 D5/h R/q C#5 B4 A4 G#4 A4 G5/h C#5/q D5/h.",
       },
     ],
   },
@@ -406,6 +713,7 @@ export const SONGS = [
     title: "Minuet in G",
     by: "Christian Petzold",
     level: "Intermediate",
+    group: "classical",
     tempo: 110,
     time: "3/4",
     key: "G",
@@ -423,6 +731,7 @@ export const SONGS = [
     title: "Greensleeves",
     by: "Traditional",
     level: "Intermediate",
+    group: "folk",
     tempo: 100,
     time: "3/4",
     pickup: 1,
@@ -441,6 +750,7 @@ export const SONGS = [
     title: "Für Elise (opening)",
     by: "Ludwig van Beethoven",
     level: "Intermediate",
+    group: "classical",
     tempo: 80,
     time: "3/4",
     pickup: 1,
@@ -458,6 +768,7 @@ export const SONGS = [
     title: "Canon in D",
     by: "Johann Pachelbel",
     level: "Intermediate",
+    group: "classical",
     tempo: 80,
     time: "4/4",
     key: "D",
@@ -477,6 +788,7 @@ export const SONGS = [
     title: "In the Hall of the Mountain King (opening)",
     by: "Edvard Grieg",
     level: "Intermediate",
+    group: "classical",
     tempo: 120,
     time: "4/4",
     parts: [
@@ -494,6 +806,7 @@ export const SONGS = [
     title: "Trumpet Concerto, Finale (theme)",
     by: "Joseph Haydn",
     level: "Intermediate",
+    group: "classical",
     tempo: 100,
     time: "2/4",
     key: "Eb",
@@ -514,6 +827,7 @@ export const SONGS = [
     title: "Symphony No. 5 (opening)",
     by: "Ludwig van Beethoven",
     level: "Intermediate",
+    group: "classical",
     tempo: 160,
     time: "2/4",
     key: "Eb",
@@ -532,6 +846,7 @@ export const SONGS = [
     title: "Eine kleine Nachtmusik (opening)",
     by: "Wolfgang Amadeus Mozart",
     level: "Advanced",
+    group: "classical",
     tempo: 120,
     time: "4/4",
     key: "G",
@@ -547,6 +862,7 @@ export const SONGS = [
     title: "Rondo alla Turca (opening)",
     by: "Wolfgang Amadeus Mozart",
     level: "Advanced",
+    group: "classical",
     tempo: 120,
     time: "2/4",
     pickup: 1,
@@ -564,6 +880,7 @@ export const SONGS = [
     title: "Prelude in C (opening)",
     by: "Johann Sebastian Bach",
     level: "Advanced",
+    group: "classical",
     tempo: 90,
     time: "4/4",
     parts: [
@@ -590,6 +907,7 @@ export const SONGS = [
     title: "Gymnopédie No. 1 (opening)",
     by: "Erik Satie",
     level: "Advanced",
+    group: "classical",
     tempo: 90,
     time: "3/4",
     key: "D",

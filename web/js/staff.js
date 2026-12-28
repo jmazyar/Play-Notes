@@ -8,7 +8,6 @@ const STEP_WIDTH = 50; // pixels per moment in time, roughly
 const BAR_WIDTH = 14; // and per bar line
 const STAFF_GAP = 110; // pixels between the staves of a grand staff
 const ROW_GAP = 130; // extra pixels per row of staves (room for ledger lines and names)
-const SELECTED = "#e07a2c"; // warm orange (the note that plays is coloured by the CSS: .playing)
 /** One colour per letter, when notes are coloured by pitch (the piano's labels use the same ones). */
 export const NOTE_COLOURS = { C: "#e03131", D: "#e8590c", E: "#c99700", F: "#2f9e44", G: "#0c8599", A: "#5f3dc4", B: "#c2255c" };
 
@@ -26,8 +25,9 @@ export const NOTE_COLOURS = { C: "#e03131", D: "#e8590c", E: "#c99700", F: "#2f9
  *   options.onAdd(part, index, note): called when an empty spot is tapped; the new
  *                     note belongs at `index` of the part (where it was tapped)
  *   options.width:     the width to draw (default: the box's width)
- * Returns { setPlaying(index) }: moves the highlight to another moment of the timeline
- * (or none, with -1) without drawing everything again, which is too slow while playing.
+ * Returns { setPlaying(index), setSelected(selected) }: move the highlight to another moment
+ * of the timeline (or none, with -1), or the selection to other notes, without drawing
+ * everything again, which is too slow while playing or stepping through the notes.
  */
 export function drawStaff(element, song, { highlight = -1, selected = null, showNames = true, colours = false, onSelect, onMove, onAdd, width } = {}) {
   const { Renderer, Stave, StaveNote, GhostNote, BarNote, Barline, Accidental, Annotation, Formatter, Voice, StaveConnector, Dot, Beam, StaveTie } = VexFlow;
@@ -53,6 +53,7 @@ export function drawStaff(element, song, { highlight = -1, selected = null, show
     });
   });
   const nextEvent = parts.map(() => 0);
+  // The selected notes are coloured by the CSS (.selected), so choosing others needs no new drawing: setSelected.
   const isSelected = (part, index) =>
     selected != null && selected.part === part && index >= selected.index && index <= (selected.end ?? selected.index);
   // The sharps, flats and naturals written so far in the current bar, per part and note.
@@ -152,9 +153,6 @@ export function drawStaff(element, song, { highlight = -1, selected = null, show
         tieFrom = null;
       };
       const add = (note, index, start) => {
-        if (isSelected(p, index)) {
-          note.setStyle({ fillStyle: SELECTED, strokeStyle: SELECTED });
-        }
         tickables.push(note);
         targets.push({ note, part: p, index, row: r, start });
         return note;
@@ -258,6 +256,15 @@ export function drawStaff(element, song, { highlight = -1, selected = null, show
   }
   setPlaying(highlight);
 
+  /** Colour other notes as selected (and let them be dragged), without drawing again. */
+  function setSelected(now) {
+    selected = now;
+    targets.forEach(({ part, index }, i) => groupOf(i)?.classList.toggle("selected", isSelected(part, index)));
+    for (const rect of svg.querySelectorAll(".note-target")) {
+      rect.classList.toggle("chosen", isSelected(Number(rect.dataset.part), Number(rect.dataset.index)));
+    }
+  }
+
   // Invisible boxes over the notes make them easy to tap, even on a phone.
   // They are added all at once, and one listener on the drawing serves them all.
   if (onSelect) {
@@ -270,7 +277,7 @@ export function drawStaff(element, song, { highlight = -1, selected = null, show
       rect.setAttribute("y", stave.getYForLine(0) - 30);
       rect.setAttribute("width", box.getW() + 16);
       rect.setAttribute("height", stave.getYForLine(4) - stave.getYForLine(0) + 60);
-      rect.setAttribute("class", isSelected(part, index) ? "note-target chosen" : "note-target");
+      rect.setAttribute("class", "note-target");
       rect.dataset.part = part;
       rect.dataset.index = index;
       boxes.append(rect);
@@ -284,6 +291,7 @@ export function drawStaff(element, song, { highlight = -1, selected = null, show
     });
     if (onMove) dragNotes(svg, () => (dragged = true));
   }
+  setSelected(selected);
   element.scrollTop = scroll; // last: it makes the browser lay out the new drawing
 
   /**
@@ -346,7 +354,7 @@ export function drawStaff(element, song, { highlight = -1, selected = null, show
     });
   }
 
-  return { setPlaying };
+  return { setPlaying, setSelected };
 
   /** Drag a note up or down: it follows the pointer by lines and spaces, and is changed when let go. */
   function dragNotes(svg, onDragged) {

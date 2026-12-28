@@ -95,3 +95,18 @@ test("a file that is not sound says so", async () => {
   assert.match(await page.textContent("#listen-status"), /Could not read/);
   await page.close();
 });
+
+test("a double click on Record starts one recording, which Stop ends", async () => {
+  await openApp();
+  await page.click('[data-tab="listen"]');
+  await page.dblclick("#listen-record");
+  await page.waitForFunction(() => /Recording/.test(document.querySelector("#listen-status").textContent));
+  await page.waitForTimeout(800);
+  await page.click("#listen-record"); // ■ Stop recording
+  await page.waitForFunction(() => /Heard|No notes|Could not/.test(document.querySelector("#listen-status").textContent), null, { timeout: 10000 });
+  await page.waitForTimeout(1200); // a second recording would still be counting its seconds here
+  assert.doesNotMatch(await page.textContent("#listen-status"), /Recording/);
+  assert.equal(await page.getAttribute("#listen-record", "aria-pressed"), "false");
+  assert.deepEqual(errors, []);
+  await page.close();
+});

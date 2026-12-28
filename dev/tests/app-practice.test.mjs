@@ -61,12 +61,24 @@ test("practice one hand, or play along for a score", async () => {
   await page.fill("#tempo", "120");
   await page.click("#practice");
   await page.click('#hand-choice [data-hand="right"]');
+  // The keys are pressed from inside the page, on the first frame after each note lights up:
+  // a click sent from the test after seeing the light may come later than "on time" (¼ s)
+  // when the machine is busy.
+  await page.evaluate(() => {
+    const plan = [[0, 64], [1, 65]];
+    const press = (midi) => {
+      const key = document.querySelector(`.key[data-midi="${midi}"]`);
+      key.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1, button: 0, isPrimary: true }));
+      window.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 1, button: 0, isPrimary: true }));
+    };
+    const watch = () => {
+      if (plan.length && nsp.state.highlight === plan[0][0]) press(plan.shift()[1]);
+      if (plan.length) requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
+  });
   await page.click("#practice-along");
-  for (const [step, midi] of [[0, 64], [1, 65]]) {
-    await page.waitForFunction((s) => nsp.state.highlight === s, step, { timeout: 5000 });
-    await page.click(`.key[data-midi="${midi}"]`);
-  }
-  await page.waitForFunction(() => /%/.test(document.querySelector("#practice-hint").textContent), null, { timeout: 5000 });
+  await page.waitForFunction(() => /%/.test(document.querySelector("#practice-hint").textContent), null, { timeout: 15000 }); // count-in, music, and a busy machine
   assert.match(await page.textContent("#practice-hint"), /67%: 2 of 3 notes on time\. A new best!/);
   assert.equal(await page.getAttribute("#practice", "aria-pressed"), "false");
   assert.equal(await events(), "E4 F4 G4"); // nothing written

@@ -57,6 +57,7 @@ export const HINTS = {
   "#share-link": "Makes a link: whoever opens it sees these notes.",
   "#export-midi": "A MIDI file opens in most music programs (GarageBand, MuseScore…).",
   "#print": "Prints the staff, or saves it as a PDF.",
+  "#sound": "The instrument you hear: a recorded grand piano, or electric piano, organ, strings, violin, cello, flute, guitar, music box or synthesizer (these need no download).",
   "#midi-connect": "Play with a real piano keyboard plugged in by USB: what you play shows here and is written on the staff.",
   "#add-hand": "A second staff, in bass clef, for the left hand: both are played together.",
   '#write-hand [data-hand="0"]': "New notes go to the top staff: the right hand.",
