@@ -108,9 +108,14 @@ export const SOUND_NAMES = {
  * take turns, with the same methods as Tone's other instruments.
  */
 export function pluckedStrings(voices = 6) {
+  // A pluck starts with random noise, so the same chord can come out twice as loud one time
+  // as the next. A soft curve rounds off only the loudest peaks, so a big strum never clips
+  // (a compressor reacts too late for a pluck's sudden start).
+  const soft = new Tone.WaveShaper((x) => Math.tanh(x), 1024).toDestination();
+  soft.oversample = "2x";
   const strings = Array.from({ length: voices }, () => {
-    const s = new Tone.PluckSynth({ attackNoise: 1.2, dampening: 3800, resonance: 0.97, release: 1 }).toDestination();
-    s.volume.value = -1;
+    const s = new Tone.PluckSynth({ attackNoise: 1.2, dampening: 3800, resonance: 0.97, release: 1 }).connect(soft);
+    s.volume.value = -2;
     return { synth: s, hz: null };
   });
   let next = 0;

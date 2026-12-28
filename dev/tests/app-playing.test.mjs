@@ -311,18 +311,23 @@ test("every instrument plays: single notes, held notes and chords", async () => 
     const out = {};
     for (const name of names) {
       const chord = name === "flute" ? ["C5", "E5", "G5"] : ["C4", "E4", "G4"]; // (a flute starts at C4)
-      const buffer = await Tone.Offline(async () => {
-        if (name === "guitar") return pluckedStrings().triggerAttackRelease(chord.map((n) => Tone.Frequency(n).toFrequency()), 0.5, 0.05);
-        const { notes, volume } = RECORDED[name];
-        const urls = Object.fromEntries(notes.split(" ").map((n) => [n.replace("s", "#"), `${n}.mp3`]));
-        const sampler = new Tone.Sampler({ urls, baseUrl: `sounds/${name}/`, volume }).toDestination();
-        await Tone.loaded();
-        sampler.triggerAttackRelease(chord, 0.5, 0.05);
-      }, 1.2);
-      const data = buffer.getChannelData(0);
-      let peak = 0, sum = 0;
-      for (const x of data) (peak = Math.max(peak, Math.abs(x))), (sum += x * x);
-      out[name] = { peak: +peak.toFixed(3), rms: +Math.sqrt(sum / data.length).toFixed(4) };
+      // A guitar's pluck starts with random noise, so each strum is a little different: four of them
+      const times = name === "guitar" ? 4 : 1;
+      let peak = 0, sum = 0, samples = 0;
+      for (let i = 0; i < times; i++) {
+        const buffer = await Tone.Offline(async () => {
+          if (name === "guitar") return pluckedStrings().triggerAttackRelease(chord.map((n) => Tone.Frequency(n).toFrequency()), 0.5, 0.05);
+          const { notes, volume } = RECORDED[name];
+          const urls = Object.fromEntries(notes.split(" ").map((n) => [n.replace("s", "#"), `${n}.mp3`]));
+          const sampler = new Tone.Sampler({ urls, baseUrl: `sounds/${name}/`, volume }).toDestination();
+          await Tone.loaded();
+          sampler.triggerAttackRelease(chord, 0.5, 0.05);
+        }, 1.2);
+        const data = buffer.getChannelData(0);
+        for (const x of data) (peak = Math.max(peak, Math.abs(x))), (sum += x * x);
+        samples += data.length;
+      }
+      out[name] = { peak: +peak.toFixed(3), rms: +Math.sqrt(sum / samples).toFixed(4) };
     }
     return out;
   }, sounds.filter((s) => s !== "synth"));
