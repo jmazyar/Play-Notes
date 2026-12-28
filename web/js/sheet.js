@@ -10,6 +10,7 @@ import { select, moveByDrag, addAt, renderEditBar } from "./editing.js";
 import { stopStaff, updateLoopRange } from "./playback.js";
 import { endPractice } from "./practice.js";
 import { forgetLastWrite, piano } from "./keyboard.js";
+import { showFingeringFromStart } from "./fingering.js";
 
 let staffView = null; // what drawStaff returned: lights up the notes that play
 
@@ -63,7 +64,7 @@ export function showPlaying(index) {
   staffView?.setPlaying(index);
 }
 /** Scroll the staff (not the page) so that a note is visible. */
-export function keepInView(note) {
+function keepInView(note) {
   const staff = $("#staff");
   if (!note) return;
   const box = note.getBoundingClientRect(), view = staff.getBoundingClientRect();
@@ -97,6 +98,7 @@ export function setSong(song, id = null, tempo = null) {
   $("#practice-hint").hidden = true;
   render();
   showSongOnPiano();
+  showFingeringFromStart();
 }
 
 // The first time (with nothing on the staff yet), three big choices instead of an empty staff.

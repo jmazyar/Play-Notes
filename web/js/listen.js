@@ -91,7 +91,7 @@ function yin(sound, start, minLag, maxLag, diff, rate) {
  * A note starts where the pitch changes, after a silence, or where the sound dips and
  * comes back (the same note sung twice). Very short bits (slides between notes) are left out.
  */
-export function framesToNotes(frames, { a4 = 440, shortest = 0.07 } = {}) {
+function framesToNotes(frames, { a4 = 440, shortest = 0.07 } = {}) {
   // Each moment as a MIDI number with cents (69 = A4), smoothed over 5 moments so a
   // wobble or a slide does not break a note in pieces.
   const raw = frames.map((f) => (f.hz ? 69 + 12 * Math.log2(f.hz / a4) : null));
@@ -174,7 +174,7 @@ export function keyFor(midis) {
  * `bpm` (guessed when not given). A note lasts until the next one starts, unless there is
  * a clear silence between them: then a rest is written.
  */
-export function notesToSong(notes, { bpm } = {}) {
+function notesToSong(notes, { bpm } = {}) {
   bpm = bpm || guessTempo(notes);
   const beat = 60 / bpm;
   const t0 = notes[0]?.start ?? 0;

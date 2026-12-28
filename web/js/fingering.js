@@ -92,14 +92,18 @@ function drawFlute(keys) {
   const has = (k) => keys.includes(k);
   const hole = (k, label) => `<span class="hole${has(k) ? " down" : ""}" title="${label}"></span>`;
   const key = (k, label, text = "") => `<span class="flute-key${has(k) ? " down" : ""}" title="${label}">${text}</span>`;
+  const fingers = (hand, h) => {
+    const down = [1, 2, 3].filter((n) => has(h + n));
+    return down.length ? `${hand} ${down.join(" ")}` : "";
+  };
   const thumb = has("Tb")
     ? `<span class="flute-key thumb down" title="Left thumb on the B♭ lever">B♭</span>`
     : `<span class="flute-key thumb${has("T") ? " down" : ""}" title="Left thumb"></span>`;
   const said = [
     has("T") ? "thumb" : has("Tb") ? "thumb on B♭" : "",
-    ["L1", "L2", "L3"].filter(has).map((k) => k.slice(1)).join(" ") && `left ${["L1", "L2", "L3"].filter(has).map((k) => k.slice(1)).join(" ")}`,
+    fingers("left", "L"),
     has("Gs") ? "G♯ key" : "",
-    ["R1", "R2", "R3"].filter(has).map((k) => k.slice(1)).join(" ") && `right ${["R1", "R2", "R3"].filter(has).map((k) => k.slice(1)).join(" ")}`,
+    fingers("right", "R"),
     has("Eb") ? "E♭ key" : "",
     has("Cs") ? "low C♯ key" : "",
     has("C") ? "low C key" : "",
@@ -125,9 +129,18 @@ function show(midi) {
 export function showFingeringFor(sound) {
   chart = CHARTS[sound] ?? null;
   $("#fingering").hidden = !chart;
-  if (!chart) return;
+  if (chart) show(shown ?? firstNote());
+}
+
+/** A new song: the chart starts at its first note. */
+export function showFingeringFromStart() {
+  shown = null;
+  if (chart) show(firstNote());
+}
+
+function firstNote() {
   const first = allNotes(state.song)[0];
-  show(shown ?? (first ? toMidi(first) : 60));
+  return first ? toMidi(first) : 60;
 }
 
 export function setUpFingering() {

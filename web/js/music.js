@@ -9,7 +9,7 @@
 // duration:   "w" whole, "h" half, "q" quarter, "8" eighth, "16" sixteenth; a "." after it
 //             makes it a dotted note ("h." dotted half), see DURATIONS
 
-export const LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
+const LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
 
 // Semitones from C for each letter (C=0, D=2, E=4, ...)
 const LETTER_SEMITONES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };

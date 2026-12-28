@@ -3,7 +3,7 @@
 // under the staff, so nobody has to know what a "dotted quarter" is beforehand.
 
 /** What every option means, by the element it belongs to. */
-export const HINTS = {
+const HINTS = {
   // Note lengths (new notes, and the selected note)
   '[data-value="w"], [data-length="w"]': "Whole note: 4 beats. Hold it while you count 1 2 3 4 — a whole bar in 4/4.",
   '[data-value="h"], [data-length="h"]': "Half note: 2 beats, half a whole note. Count 1 2.",
@@ -57,7 +57,7 @@ export const HINTS = {
   "#share-link": "Makes a link: whoever opens it sees these notes.",
   "#export-midi": "A MIDI file opens in most music programs (GarageBand, MuseScore…).",
   "#print": "Prints the staff, or saves it as a PDF.",
-  "#sound": "The instrument you hear: a recorded grand piano, or electric piano, organ, strings, violin, cello, flute, trumpet, harp, guitar, music box or synthesizer (these need no download). Guitar, violin, cello and harp also change the piano into that instrument, to play the same way; flute and trumpet show how to finger each note.",
+  "#sound": "The instrument you hear: recordings of a grand piano, violin, cello, flute, trumpet or harp (loaded when chosen), or a guitar or synthesizer made by the computer (no download). Guitar, violin, cello and harp also change the piano into that instrument, to play the same way; flute and trumpet show how to finger each note.",
   "#midi-connect": "Play with a real piano keyboard plugged in by USB: what you play shows here and is written on the staff.",
   "#add-hand": "A second staff, in bass clef, for the left hand: both are played together.",
   '#write-hand [data-hand="0"]': "New notes go to the top staff: the right hand.",

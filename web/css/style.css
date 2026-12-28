@@ -471,6 +471,8 @@ label.button.primary { color: var(--on-accent); }
   background: var(--fill); border-radius: var(--radius-md);
 }
 .fingering[hidden] { display: none; }
+.board-note { margin: 0 0 8px; color: var(--muted); font-size: 0.88rem; }
+.board-note[hidden] { display: none; }
 .fingering-note { min-width: 5.5em; font-size: 1.05rem; font-weight: 700; }
 .fingering-caption, .fingering-message { color: var(--muted); font-size: 0.88rem; }
 .valves { display: flex; gap: 10px; }

@@ -69,6 +69,9 @@ export function setUpTabs() {
     const notes = currentScale();
     endPractice();
     stopStaff(); // a running "Play" of the staff is stopped by this
-    playSong(songFromNotes(notes), { bpm: playBpm(), onStep: (i) => piano.flash(toMidi(notes[i]), 300) });
+    playSong(songFromNotes(notes), { bpm: playBpm(), onStep: (i) => {
+      piano.flash(toMidi(notes[i]), 300);
+      piano.sounding([toMidi(notes[i])]);
+    } });
   });
 }

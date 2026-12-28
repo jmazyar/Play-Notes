@@ -103,6 +103,12 @@ export function setUpKeyboard() {
   }
   // ⤢ The piano full screen, with big keys: easier to play on a phone.
   setUpFullScreen($(".piano-card"), $("#piano-full"));
+  // A fingerboard the song does not fit on: say why the piano keys show instead.
+  $("#piano").addEventListener("layoutchange", (e) => {
+    const { layout, wanted } = e.detail;
+    $("#board-note").hidden = layout === wanted;
+    $("#board-note").textContent = `This song has notes a ${wanted} cannot play, so it shows on piano keys.`;
+  });
   $("#piano").addEventListener("octavechange", (e) => {
     $("#octave").textContent = `C${e.detail}`;
     piano.scrollTo(12 * (e.detail + 1) + 7); // the keys A…K now play: show them (C to C, centred near G)

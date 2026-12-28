@@ -290,7 +290,7 @@ test("every instrument plays: single notes, held notes and chords", async () => 
   await openApp();
   await page.click('[data-tab="keyboard"]'); // the settings are on the Keyboard tab
   const sounds = await page.$$eval("#sound option", (options) => options.map((o) => o.value));
-  assert.deepEqual(sounds, ["piano", "epiano", "organ", "strings", "violin", "cello", "flute", "trumpet", "harp", "guitar", "musicbox", "synth"]);
+  assert.deepEqual(sounds, ["piano", "violin", "cello", "flute", "trumpet", "harp", "guitar", "synth"]);
   await page.uncheck("#write"); // just play
   for (const sound of sounds) {
     await page.selectOption("#sound", sound); // plays a chord to hear it
@@ -307,19 +307,27 @@ test("every instrument plays: single notes, held notes and chords", async () => 
   }
   // Each one really sounds, not too soft and not too loud: a chord rendered without speakers.
   const levels = await page.evaluate(async (names) => {
-    const { makeInstrument } = await import("/js/audio.js");
+    const { pluckedStrings, RECORDED } = await import("/js/audio.js");
     const out = {};
     for (const name of names) {
-      const buffer = await Tone.Offline(() => makeInstrument(name).triggerAttackRelease([261.63, 329.63, 392], 0.5, 0.05), 1.2);
+      const chord = name === "flute" ? ["C5", "E5", "G5"] : ["C4", "E4", "G4"]; // (a flute starts at C4)
+      const buffer = await Tone.Offline(async () => {
+        if (name === "guitar") return pluckedStrings().triggerAttackRelease(chord.map((n) => Tone.Frequency(n).toFrequency()), 0.5, 0.05);
+        const { notes, volume } = RECORDED[name];
+        const urls = Object.fromEntries(notes.split(" ").map((n) => [n.replace("s", "#"), `${n}.mp3`]));
+        const sampler = new Tone.Sampler({ urls, baseUrl: `sounds/${name}/`, volume }).toDestination();
+        await Tone.loaded();
+        sampler.triggerAttackRelease(chord, 0.5, 0.05);
+      }, 1.2);
       const data = buffer.getChannelData(0);
       let peak = 0, sum = 0;
       for (const x of data) (peak = Math.max(peak, Math.abs(x))), (sum += x * x);
       out[name] = { peak: +peak.toFixed(3), rms: +Math.sqrt(sum / data.length).toFixed(4) };
     }
     return out;
-  }, sounds.filter((s) => !["piano", "synth"].includes(s)));
+  }, sounds.filter((s) => s !== "synth"));
   for (const [name, { peak, rms }] of Object.entries(levels)) {
-    assert.ok(rms > 0.015 && rms < 0.09, `${name} is about as loud as the others (rms ${rms})`);
+    assert.ok(rms > 0.03 && rms < 0.11, `${name} is about as loud as the others, the piano about 0.07 (rms ${rms})`);
     assert.ok(peak < 1, `${name} does not clip (peak ${peak})`);
   }
   // Playing the staff with another instrument
@@ -380,14 +388,23 @@ test("a guitar, violin, cello or harp sound shows that instrument, which plays a
   await page.selectOption("#sound", "violin");
   assert.deepEqual(await page.$$eval("#piano .string-name", (s) => s.map((x) => x.textContent)), ["E", "A", "D", "G"]);
   assert.equal(await page.locator("#piano .fret-mark").count(), 0);
+  assert.equal(await page.isVisible("#board-note"), false);
+  // A5 is higher than a cello goes: piano keys instead, and a note says why
   await page.selectOption("#sound", "cello");
+  assert.equal(await page.getAttribute("#piano", "class"), "piano layout-keys");
+  assert.match(await page.textContent("#board-note"), /notes a cello cannot play/);
+  assert.equal(await page.isVisible("#board-note"), true);
+  // A song it can play: the cello's strings, and the note goes
+  await page.evaluate(() => nsp.setSong({ parts: [{ clef: "bass", events: [{ notes: [{ letter: "C", accidental: "", octave: 3 }], duration: "q" }] }] }));
   assert.deepEqual(await page.$$eval("#piano .string-name", (s) => s.map((x) => x.textContent)), ["A", "D", "G", "C"]);
+  assert.equal(await page.getAttribute('#piano [data-midi="48"]', "aria-label").then((l) => l.includes("G string, place 5")), true);
+  assert.equal(await page.isVisible("#board-note"), false);
   await page.selectOption("#sound", "harp");
   assert.equal(await page.getAttribute("#piano", "class"), "piano layout-harp");
   await page.click('#piano [data-midi="69"]');
-  assert.match(await events(), /A5 A4$/);
+  assert.match(await events(), /C3 A4$/);
   // Back to a piano sound: piano keys again, also after a reload
-  await page.selectOption("#sound", "organ");
+  await page.selectOption("#sound", "synth");
   assert.equal(await page.getAttribute("#piano", "class"), "piano layout-keys");
   assert.ok((await page.locator("#piano .key.white").count()) >= 22);
   await page.selectOption("#sound", "guitar");
@@ -433,8 +450,43 @@ test("flute and trumpet show how to finger the note just played", async () => {
     return gaps;
   });
   assert.deepEqual(missing, []);
-  await page.selectOption("#sound", "organ");
+  // A new song: the chart starts at its first note (not the last note of the old song)
+  await page.evaluate(() => nsp.setSong({ parts: [{ clef: "treble", events: [{ notes: [{ letter: "E", accidental: "", octave: 5 }], duration: "q" }] }] }));
+  assert.match(await page.textContent("#fingering"), /^E5/);
+  await page.selectOption("#sound", "synth");
   assert.equal(await page.isVisible("#fingering"), false);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("violin, cello, flute, trumpet and harp are recordings, loaded when chosen", async () => {
+  await openApp();
+  await page.click('[data-tab="keyboard"]');
+  const loaded = [];
+  page.on("response", (r) => /sounds\/(violin|cello|trumpet|flute|harp)\//.test(r.url()) && loaded.push(r.url().split("/sounds/")[1]));
+  for (const [sound, files] of [["violin", 15], ["cello", 13], ["trumpet", 11], ["flute", 10], ["harp", 21]]) {
+    await page.selectOption("#sound", sound); // its chord to hear it starts the loading
+    await page.evaluate(async (s) => { // (waitForFunction would not wait for an async check)
+      const audio = await import("/js/audio.js");
+      for (let waited = 0; !audio.soundReady(s); waited += 100) {
+        if (waited > 20000) throw new Error(`${s} did not load`);
+        await new Promise((r) => setTimeout(r, 100));
+      }
+    }, sound);
+    assert.equal(loaded.filter((f) => f.startsWith(sound + "/")).length, files);
+    // A key played now sounds through the recordings
+    const played = await page.evaluate(async () => {
+      const calls = [];
+      const proto = Tone.Sampler.prototype, attack = proto.triggerAttack;
+      proto.triggerAttack = function (...a) { calls.push(a[0]); return attack.apply(this, a); };
+      const audio = await import("/js/audio.js");
+      await audio.noteOn("t", { letter: "A", accidental: "", octave: 4 });
+      audio.noteOff("t");
+      proto.triggerAttack = attack;
+      return calls;
+    });
+    assert.equal(played.length, 1, `${sound} plays a recording`);
+  }
   assert.deepEqual(errors, []);
   await page.close();
 });

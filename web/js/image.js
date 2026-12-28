@@ -105,7 +105,7 @@ export function binarize(gray, w, h) {
   return ink;
 }
 
-export function integral(values, w, h) {
+function integral(values, w, h) {
   const sum = new Float64Array((w + 1) * (h + 1));
   for (let y = 0; y < h; y++) {
     let row = 0;
@@ -117,7 +117,7 @@ export function integral(values, w, h) {
   return sum;
 }
 
-export function boxMean(sum, w, h, x, y, r) {
+function boxMean(sum, w, h, x, y, r) {
   const x0 = Math.max(0, x - r), y0 = Math.max(0, y - r);
   const x1 = Math.min(w - 1, x + r), y1 = Math.min(h - 1, y + r);
   const W = w + 1;
@@ -178,7 +178,7 @@ export function fillSmallHoles(img, w, h, maxArea, maxHeight) {
  * Distance of every pixel to the nearest pixel where `isTarget` is true.
  * ("Chamfer" distance: steps cost 3 straight and 4 diagonal, so divide by 3 for pixels.)
  */
-export function distanceTo(isTarget, w, h) {
+function distanceTo(isTarget, w, h) {
   const INF = 1e9;
   const d = new Float64Array(w * h);
   for (let i = 0; i < w * h; i++) d[i] = isTarget(i) ? 0 : INF;

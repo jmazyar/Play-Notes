@@ -32,14 +32,15 @@ const noteName = (midi) => `${NAMES[midi % 12]}${Math.floor(midi / 12) - 1}`;
  */
 export function createPiano(element, { from = 48, to = 84, onPress, onRelease }) {
   element.classList.add("piano", "layout-keys");
-  let layout = "keys"; // "keys" (piano), "harp", or a fingerboard: "guitar", "violin", "cello"
+  let wanted = "keys"; // the instrument asked for: "keys" (piano), "harp", or a fingerboard: "guitar", "violin", "cello"
+  let layout = "keys"; // the one drawn: piano keys instead of a fingerboard the song does not fit on
   const keys = new Map(); // midi → its buttons (one on a piano, several on a fretboard)
   // Which key each pointer (mouse, finger, pen) holds down: pointer id → midi, or null.
   const pointers = new Map();
   const down = new Map(); // midi → how many fingers/keys hold it
   let range = null; // { from, to } of the notes the instrument should have (see fit)
   let built = null; // what was drawn for it, to draw again only when that changes
-  let songHigh = null; // the highest note of the song: a fingerboard reaches up to it
+  let songLow = null, songHigh = null; // the song's lowest and highest notes: a fingerboard reaches up to it
   let scale = null; // the scale marked on the keys (marked again when the keys are made again)
   let hinted = null; // the keys shown as the next to play
   /** Tell who wants to know (the fingering chart) which note is being played or shown. */
@@ -49,17 +50,25 @@ export function createPiano(element, { from = 48, to = 84, onPress, onRelease })
    *  fingerboard, how many places up the strings go (far enough for the song's highest note). */
   function plan(low, high) {
     const board = FINGERBOARDS[layout];
-    if (!board) return `${layout} ${low} ${high}`;
+    if (!board) return { key: `${layout} ${low} ${high}` };
     const frets = Math.min(board.most, Math.max(board.frets, (songHigh ?? 0) - board.strings[0]));
-    return `${layout} ${frets}`;
+    return { key: `${layout} ${frets}`, frets };
+  }
+  /** The fingerboard asked for, unless the song has notes it cannot play: then the piano keys. */
+  function fitting() {
+    const board = FINGERBOARDS[wanted];
+    if (!board || songLow == null) return wanted;
+    const fits = songLow >= Math.min(...board.strings) && songHigh <= board.strings[0] + board.most;
+    return fits ? wanted : "keys";
   }
   /** Draw the instrument for the notes `low` to `high` (MIDI numbers), in place of what is there. */
   function build(low, high) {
     range = { from: low, to: high };
-    built = plan(low, high);
+    const drawn = plan(low, high);
+    built = drawn.key;
     element.innerHTML = "";
     keys.clear();
-    if (FINGERBOARDS[layout]) buildFingerboard(FINGERBOARDS[layout], Number(built.split(" ")[1]));
+    if (FINGERBOARDS[layout]) buildFingerboard(FINGERBOARDS[layout], drawn.frets);
     else buildKeys(low, high);
     for (const midi of down.keys()) for (const key of keys.get(midi) ?? []) key.classList.add("active"); // still held down
     if (scale) markScale(...scale);
@@ -99,6 +108,8 @@ export function createPiano(element, { from = 48, to = 84, onPress, onRelease })
       for (let fret = 0; fret <= frets; fret++) {
         const midi = open + fret;
         const key = makeKey(midi, true);
+        const where = fret === 0 ? "open string" : `${board.fretted ? "fret" : "place"} ${fret}`;
+        key.setAttribute("aria-label", `${noteName(midi)}, ${NAMES[open % 12]} string, ${where}`);
         key.classList.add(fret === 0 ? "open" : "place");
         key.style.setProperty("--thickness", `${1 + row * 0.5}px`); // the low strings are thicker
         addKey(midi, key);
@@ -178,6 +189,17 @@ export function createPiano(element, { from = 48, to = 84, onPress, onRelease })
 
   build(from, to);
 
+  /** Draw the instrument the song fits on, if that is not the one drawn. Returns whether it drew. */
+  function redraw() {
+    const next = fitting();
+    if (next === layout) return false;
+    element.classList.replace(`layout-${layout}`, `layout-${next}`);
+    layout = next;
+    build(range.from, range.to);
+    element.dispatchEvent(new CustomEvent("layoutchange", { detail: { layout, wanted } }));
+    return true;
+  }
+
   function pointerDown(pointerId, midi) {
     const before = pointers.get(pointerId);
     if (before === midi) return;
@@ -214,7 +236,6 @@ export function createPiano(element, { from = 48, to = 84, onPress, onRelease })
 
   function flash(midi, ms = 250) {
     if (down.has(midi)) return;
-    shown(midi);
     for (const key of keys.get(midi) ?? []) {
       key.classList.add("active");
       clearTimeout(key._timer);
@@ -262,6 +283,10 @@ export function createPiano(element, { from = 48, to = 84, onPress, onRelease })
 
   return {
     flash,
+    /** Tell that these notes sound now (the staff playing): the fingering chart shows the top one. */
+    sounding(midis) {
+      if (midis.length) shown(Math.max(...midis));
+    },
     /** A key goes down from elsewhere (a MIDI keyboard): lit and sounding until up(midi). */
     down: hold,
     up: release,
@@ -275,20 +300,19 @@ export function createPiano(element, { from = 48, to = 84, onPress, onRelease })
      * octaves past its usual `from`–`to` when a song goes lower or higher, and shrinks back.
      */
     fit(low, high) {
+      songLow = low;
       songHigh = high;
       const wantFrom = Math.min(from, low == null ? from : low - (low % 12)); // down to a C
       const wantTo = Math.max(to, high == null ? to : high + ((12 - (high % 12)) % 12)); // up to a C
-      if (plan(wantFrom, wantTo) !== built) build(wantFrom, wantTo);
+      range = { from: wantFrom, to: wantTo }; // (a fingerboard ignores it, but the keys need it later)
+      if (!redraw() && plan(wantFrom, wantTo).key !== built) build(wantFrom, wantTo);
     },
     /** Show another instrument: "keys" (the piano), "harp", "guitar", "violin" or "cello". */
     setLayout(name) {
-      const next = FINGERBOARDS[name] || name === "harp" ? name : "keys";
-      if (next === layout) return;
-      element.classList.replace(`layout-${layout}`, `layout-${next}`);
-      layout = next;
-      build(range.from, range.to);
-      element.dispatchEvent(new CustomEvent("layoutchange", { detail: layout }));
+      wanted = FINGERBOARDS[name] || name === "harp" ? name : "keys";
+      redraw();
     },
+    /** The instrument drawn ("keys" when the song does not fit on the fingerboard asked for). */
     get layout() {
       return layout;
     },

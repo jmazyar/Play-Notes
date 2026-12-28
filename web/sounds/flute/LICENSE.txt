@@ -1,0 +1,9 @@
+These flute recordings come from the VS Chamber Orchestra: Community Edition (VSCO 2 CE),
+recorded by Sam Gossner and Simon Dalzell (Versilian Studios):
+https://github.com/sgossner/VSCO-2-CE
+
+They are released under CC0 1.0 Universal (public domain):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+For Play Notes each note was cut to 4 seconds, made mono, levelled and saved as MP3.
+The files are named after the note they sound.

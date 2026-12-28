@@ -1,6 +1,6 @@
 // playback.js — playing the staff: ▶ Play and ■ Stop, 🔁 Repeat and its bars, the speed and the count-in.
-import { DURATIONS, toMidi } from "./music.js";
-import { timeline, isEmpty, songLength, barStarts, firstBarNumber } from "./song.js";
+import { toMidi } from "./music.js";
+import { timeline, isEmpty, songLength, barStarts, firstBarNumber, beatsOf } from "./song.js";
 import { playSong, stop, setLoop } from "./audio.js";
 import { $, state, selectedEvent, playBpm, looping, showToast } from "./app.js";
 import { showPlaying, keepPlayingInView } from "./sheet.js";
@@ -26,6 +26,7 @@ export function playStaff() {
       keepPlayingInView();
       const midis = steps[i].items.flatMap(({ event }) => event.notes.map(toMidi));
       for (const midi of midis) piano.flash(midi, 300);
+      piano.sounding(midis); // the fingering chart follows the tune (the top note)
       if (midis.length) piano.reveal(midis[0]); // a narrow piano scrolls to the keys that sound
     },
     onDone: () => {
@@ -74,7 +75,7 @@ export function playRange() {
 function selectedStart() {
   if (!selectedEvent()) return 0;
   const { part, index } = state.selected;
-  return state.song.parts[part].events.slice(0, index).reduce((sum, e) => sum + DURATIONS[e.duration].beats, 0);
+  return state.song.parts[part].events.slice(0, index).reduce((sum, e) => sum + beatsOf(e), 0);
 }
 /** Keep the bars to repeat inside the song (and the whole song while 🔁 Repeat is off). */
 export function updateLoopRange() {
