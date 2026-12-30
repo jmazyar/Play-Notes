@@ -1,0 +1,137 @@
+name: Publish
+
+# Started by hand from the Actions tab. It runs the tests, then publishes the web folder
+# on GitHub Pages: the website and the installed apps update from it
+# (needs Settings → Pages → Source: GitHub Actions, once).
+on:
+  workflow_dispatch:
+    inputs:
+      screenshots:
+        description: Update the README screenshots
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playnotes-publish
+
+jobs:
+  # Unit tests of the music code and browser tests of the app and the note recognition.
+  # Nothing is published unless they pass. They run in Playwright's own image, which already
+  # has Chromium and everything it needs: nothing to download or install on each run.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble # the same version as dev/package.json
+      options: --ipc=host
+    defaults:
+      run:
+        working-directory: dev
+    steps:
+      - name: Only from the default branch
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          # GitHub Pages only accepts the default branch.
+          if [ "$GITHUB_REF_NAME" != "$DEFAULT_BRANCH" ]; then
+            echo "::error::Run Publish from the $DEFAULT_BRANCH branch."
+            exit 1
+          fi
+        working-directory: .
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install the test tools
+        run: npm ci
+      - name: Tests
+        run: npm test
+
+  # The README screenshots, taken at the same time as the tests (publishing does not wait for them).
+  take-screenshots:
+    if: inputs.screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --ipc=host
+    defaults:
+      run:
+        working-directory: dev
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install the test tools
+        run: npm ci
+      - name: Take the README screenshots
+        run: node tests/screenshots.mjs new-screenshots
+      - name: Keep the screenshots
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: dev/new-screenshots # (in the checkout: a container sees runner.temp elsewhere)
+          retention-days: 14
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Mark this publish in the service worker
+        env:
+          BUILD: ${{ github.sha }}
+        run: |
+          # A new sw.js each time: installed apps notice it and save all the new files.
+          sed -i "s/^const BUILD = \"dev\";/const BUILD = \"${BUILD:0:12}\";/" web/sw.js
+          grep -q "\"${BUILD:0:12}\"" web/sw.js
+      - name: Upload the GitHub Pages site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Publish the site
+        id: pages
+        uses: actions/deploy-pages@v5
+
+  # Commits the new README screenshots. A failure here does not affect publishing.
+  screenshots:
+    needs: [take-screenshots, deploy]
+    if: inputs.screenshots
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: screenshots
+          path: dev/screenshots
+      - name: Commit the screenshots
+        env:
+          ACTOR: ${{ github.actor }}
+          ACTOR_ID: ${{ github.actor_id }}
+        run: |
+          # Committed in the name of whoever started the run.
+          git config user.name "$ACTOR"
+          git config user.email "$ACTOR_ID+$ACTOR@users.noreply.github.com"
+          git add dev/screenshots
+          if git diff --cached --quiet; then echo "Screenshots unchanged."; exit 0; fi
+          git commit -m "Update screenshots"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"

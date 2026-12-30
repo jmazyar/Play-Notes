@@ -2,7 +2,6 @@
 
 Play Notes reads the notes in a photo or picture of sheet music and plays them, and writes what you play on the piano onto a music staff. It also shows and plays scales and modes in every key. It runs in the browser on phones, tablets and computers, can be installed like an app, and works offline. It is created by Javad Mazyar and built with plain JavaScript, [VexFlow](https://www.vexflow.com/) and [Tone.js](https://tonejs.github.io/).
 
-[![Latest release](https://img.shields.io/github/v/release/jmazyar/Play-Notes?label=latest%20release&logo=github&sort=semver)](https://github.com/jmazyar/Play-Notes/releases/latest)
 [![Built with JavaScript](https://img.shields.io/badge/built%20with-JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript)
 [![Installable web app](https://img.shields.io/badge/installable-PWA-5A0FC8?logo=pwa&logoColor=white)](https://web.dev/explore/progressive-web-apps)
 [![Notation by VexFlow](https://img.shields.io/badge/notation-VexFlow-2563EB)](https://www.vexflow.com/)
@@ -12,7 +11,7 @@ Play Notes reads the notes in a photo or picture of sheet music and plays them, 
 
 <p align="center">
   <a href="https://jmazyar.github.io/Play-Notes/"><img alt="Open in your browser" src="https://img.shields.io/badge/Open%20in%20your%20browser-2563EB?style=for-the-badge&logo=googlechrome&logoColor=white"></a>
-  <a href="https://github.com/jmazyar/Play-Notes/releases/latest/download/Play-Notes-web.zip"><img alt="Download for offline use" src="https://img.shields.io/badge/Offline%20copy%20(ZIP)-1E3A8A?style=for-the-badge&logo=github&logoColor=white"></a>
+  <a href="#install"><img alt="Install the app" src="https://img.shields.io/badge/Install%20the%20app-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white"></a>
 </p>
 
 <p align="center">
@@ -57,7 +56,7 @@ Open [jmazyar.github.io/Play-Notes](https://jmazyar.github.io/Play-Notes/). Noth
 - **iPhone and iPad (Safari):** **Share → Add to Home Screen**.
 - **Windows, macOS, Linux (Chrome or Edge):** the **Install app** button at the top of the page, or the install icon in the address bar.
 
-After the first visit the app also opens without internet. To use it without GitHub Pages, download the [offline copy](https://github.com/jmazyar/Play-Notes/releases/latest/download/Play-Notes-web.zip), unzip it and serve the folder with any static web server, such as `python3 -m http.server`. A browser does not run the app's modules from a page opened as a plain file.
+After the first visit the app also opens without internet. It updates itself: each update reaches the website and the installed app the next time it is opened online.
 
 ## Keyboard: from playing to notes
 
@@ -290,7 +289,7 @@ No sound on an iPhone or iPad? Turn off the silent switch on the side of the dev
 
 ## How it works
 
-The whole app is in the [web](web/) folder. It is plain HTML, CSS and JavaScript modules, with no build step: edit a file and reload the page.
+The whole app is in the [web](web/) folder. It is plain HTML, CSS and JavaScript modules, with no build step: edit a file and reload the page (served by any static web server, such as `node dev/serve.mjs`; a browser does not run modules from a page opened as a plain file). The **Publish** workflow (run by hand from the Actions tab) runs the tests and puts the `web` folder on GitHub Pages: the website and the installed apps update from it.
 
 | File | What it does |
 | --- | --- |
@@ -319,7 +318,7 @@ The whole app is in the [web](web/) folder. It is plain HTML, CSS and JavaScript
 | [web/js/songs.js](web/js/songs.js) | The sample songs of the Songs tab |
 | [web/js/hints.js](web/js/hints.js) | The 💡 hint bubbles: what each button and option means |
 | [web/js/midi-input.js](web/js/midi-input.js) | Playing from a USB keyboard (Web MIDI) |
-| [web/js/audio.js](web/js/audio.js) | Sound, with Tone.js and recorded piano notes; the synthesized instruments; the metronome and loops |
+| [web/js/audio.js](web/js/audio.js) | Sound, with Tone.js: the recorded instruments, the guitar and synthesizer, the metronome and loops |
 | [web/js/staff.js](web/js/staff.js) | Draws notes on the staff, with VexFlow |
 | [web/js/fingering.js](web/js/fingering.js) | The flute and trumpet fingering charts |
 | [web/js/piano.js](web/js/piano.js) | The on-screen piano (or guitar, violin, cello, harp) and the computer keyboard |

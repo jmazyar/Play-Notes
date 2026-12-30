@@ -1,6 +1,5 @@
-// settings.js — the settings on the Keyboard tab (sound, tuning), the install button, offline support and the version.
+// settings.js — the settings on the Keyboard tab (sound, tuning), the install button and offline support.
 import { setTuning, setSound, isAppleMobile, SOUND_NAMES, playNote, ensureAudio, soundLoaded } from "./audio.js";
-import { VERSION } from "./version.js";
 import { $, loadSetting, saveSetting, removeSetting, showToast } from "./app.js";
 import { LAYOUT_OF } from "./piano.js";
 import { piano } from "./keyboard.js";
@@ -84,5 +83,4 @@ export function setUpSettings() {
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     navigator.serviceWorker.register("sw.js").catch((e) => console.warn("Offline mode not available:", e));
   }
-  $("#version").textContent = VERSION === "dev" ? "development version" : `version ${VERSION}`;
 }
