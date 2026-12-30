@@ -45,7 +45,6 @@ Play Notes reads the notes in a photo or picture of sheet music and plays them, 
 - [Image: from notes to playing](#image-from-notes-to-playing)
 - [Listen: from sound to notes](#listen-from-sound-to-notes)
 - [Settings](#settings)
-- [How it works](#how-it-works)
 - [License](#license)
 
 ## Install
@@ -220,7 +219,7 @@ The songs are grouped: children's songs, folk songs, holidays and celebrations, 
 | Prelude in C (opening, two hands) | Johann Sebastian Bach | ★★★★ Advanced |
 | Gymnopédie No. 1 (opening, two hands) | Erik Satie | ★★★★ Advanced |
 
-All of them are in the public domain, and written with their real rhythms, sixteenth notes included (Rondo alla Turca, the broken chords of the Prelude in C). To add a song, write its notes in [web/js/songs.js](web/js/songs.js); the format is explained at the top of the file.
+All of them are in the public domain, and written with their real rhythms, sixteenth notes included (Rondo alla Turca, the broken chords of the Prelude in C).
 
 ## Scales
 
@@ -261,6 +260,16 @@ It works best with printed music that is sharp, straight and evenly lit, photogr
 - Ties, time signatures and lyrics are ignored.
 - Handwritten music is not supported.
 
+The recognition uses no machine learning, only a few image-processing steps, all on your device:
+
+1. Straighten the picture, resize it so the staff lines are about 20 pixels apart, and turn it into black and white.
+2. Find the staff lines: rows that are almost completely dark, in groups of five.
+3. Fill the holes of hollow (half and whole) notes, then erase the staff lines.
+4. Remove everything thin, such as stems, ledger lines, sharps and text, with a round brush. What stays is note heads.
+5. The height of each note head on the staff gives its pitch. Hollow or filled, stem, flag and a dot after it give its length. A sharp, flat or natural just before it, or the key signature, changes it.
+6. Symbols left over that have the shape of a rest become rests: a small bar hanging from a line (whole) or sitting on one (half), a zigzag (quarter), a slanted stroke with one or two dots (eighth, sixteenth).
+7. Staves joined at their left edge become parts that play at the same time.
+
 ## Listen: from sound to notes
 
 The **🎤 Listen** tab writes down a tune you sing, hum, whistle or play, one note at a time.
@@ -286,59 +295,6 @@ The settings are at the top of the **🎹 Keyboard** tab, under the piano:
 The sound and tuning are kept in the browser for next time.
 
 No sound on an iPhone or iPad? Turn off the silent switch on the side of the device. Newer iOS versions play anyway, older ones follow the switch.
-
-## How it works
-
-The whole app is in the [web](web/) folder. It is plain HTML, CSS and JavaScript modules, with no build step: edit a file and reload the page (served by any static web server, such as `node dev/serve.mjs`; a browser does not run modules from a page opened as a plain file). The **Publish** workflow (run by hand from the Actions tab) runs the tests and puts the `web` folder on GitHub Pages: the website and the installed apps update from it. It ends by deleting the earlier Pages deployments, so only the newest is listed.
-
-| File | What it does |
-| --- | --- |
-| [web/index.html](web/index.html) | The page: buttons, tabs, staff and piano |
-| [web/css/style.css](web/css/style.css) | How it looks, for phones and larger screens |
-| [web/js/main.js](web/js/main.js) | Starts the app: sets up each part of the page below, in order |
-| [web/js/old-names.js](web/js/old-names.js) | Keeps what was saved under the app's old names, NoteScale Player and NotesPlay |
-| [web/js/app.js](web/js/app.js) | What every part of the page shares: the state, toasts, small helpers |
-| [web/js/sheet.js](web/js/sheet.js) | The staff: drawing it, putting a song on it, undo and redo, keeping it in the browser, the staff options |
-| [web/js/editing.js](web/js/editing.js) | Selecting and changing notes: the edit bar, dragging, copy and paste, keyboard shortcuts |
-| [web/js/playback.js](web/js/playback.js) | Play and Stop, 🔁 Repeat and its bars, the speed and the count-in |
-| [web/js/practice.js](web/js/practice.js) | 🎯 Practice: Wait for me, and Play along with its score |
-| [web/js/keyboard.js](web/js/keyboard.js) | Playing the piano writes notes and chords; note lengths and rests; USB keyboards |
-| [web/js/tabs.js](web/js/tabs.js) | The tab bar, and the Scales tab |
-| [web/js/songs-tab.js](web/js/songs-tab.js) | The Songs tab: sample songs in groups, search and filters, My songs and best scores |
-| [web/js/image-tab.js](web/js/image-tab.js) | The Image tab: choosing, cropping and reading a picture |
-| [web/js/listen-tab.js](web/js/listen-tab.js) | The Listen tab: a microphone recording or a sound file → notes |
-| [web/js/listen.js](web/js/listen.js) | From sound to notes: pitch (YIN), notes, tempo, key and note lengths |
-| [web/js/listen-worker.js](web/js/listen-worker.js) | Runs listen.js in the background, so the page stays responsive |
-| [web/js/sharing.js](web/js/sharing.js) | Links that carry the notes (both ways), printing, MIDI and picture downloads |
-| [web/js/settings.js](web/js/settings.js) | Sound and tuning, the install button, offline support |
-| [web/js/music.js](web/js/music.js) | Music theory: notes, frequencies, scales, scale spelling and detection |
-| [web/js/song.js](web/js/song.js) | The notes on the staff: parts, notes, chords and rests, bars, and when each one sounds |
-| [web/js/midi.js](web/js/midi.js) | Saves the notes as a MIDI file |
-| [web/js/share.js](web/js/share.js) | Links that carry the notes, and downloads |
-| [web/js/songs.js](web/js/songs.js) | The sample songs of the Songs tab |
-| [web/js/hints.js](web/js/hints.js) | The 💡 hint bubbles: what each button and option means |
-| [web/js/midi-input.js](web/js/midi-input.js) | Playing from a USB keyboard (Web MIDI) |
-| [web/js/audio.js](web/js/audio.js) | Sound, with Tone.js: the recorded instruments, the guitar and synthesizer, the metronome and loops |
-| [web/js/staff.js](web/js/staff.js) | Draws notes on the staff, with VexFlow |
-| [web/js/fingering.js](web/js/fingering.js) | The flute and trumpet fingerings: the chart, and the small drawings on each note |
-| [web/js/piano.js](web/js/piano.js) | The on-screen piano (or guitar, violin, cello, harp) and the computer keyboard |
-| [web/js/omr.js](web/js/omr.js) | Optical music recognition: finds notes and rests in a picture |
-| [web/js/image.js](web/js/image.js) | The picture-processing steps omr.js uses (black and white, straighten, resize, shapes) |
-| [web/js/omr-worker.js](web/js/omr-worker.js) | Runs omr.js in the background, so the page does not freeze |
-| [web/sw.js](web/sw.js), [web/manifest.webmanifest](web/manifest.webmanifest) | Make the site installable and usable offline (a PWA) |
-| [web/vendor](web/vendor) | Copies of VexFlow and Tone.js, so the app also works offline |
-| [web/sounds/piano](web/sounds/piano) | Piano recordings, one every three half steps; the notes in between are tuned from them |
-| [web/sounds/violin](web/sounds/violin), [cello](web/sounds/cello), [flute](web/sounds/flute), [trumpet](web/sounds/trumpet), [harp](web/sounds/harp) | Violin, cello, flute, trumpet and harp recordings, a few half steps apart, named after the note they sound |
-
-The recognizer in [omr.js](web/js/omr.js) uses no machine learning, only a few image-processing steps that are explained in the file:
-
-1. Straighten the picture, resize it so the staff lines are about 20 pixels apart, and turn it into black and white.
-2. Find the staff lines: rows that are almost completely dark, in groups of five.
-3. Fill the holes of hollow (half and whole) notes, then erase the staff lines.
-4. Remove everything thin, such as stems, ledger lines, sharps and text, with a round brush. What stays is note heads.
-5. The height of each note head on the staff gives its pitch. Hollow or filled, stem, flag and a dot after it give its length. A sharp, flat or natural just before it, or the key signature, changes it.
-6. Symbols left over that have the shape of a rest become rests: a small bar hanging from a line (whole) or sitting on one (half), a zigzag (quarter), a slanted stroke with one or two dots (eighth, sixteenth).
-7. Staves joined at their left edge become parts that play at the same time.
 
 ## License
 
