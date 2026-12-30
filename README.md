@@ -60,7 +60,7 @@ After the first visit the app also opens without internet. It updates itself: ea
 ## Keyboard: from playing to notes
 
 - Click or tap the piano keys. Each note sounds and is written on the staff. The piano sits right under the staff, so you see both while you play.
-- The keys behave like a real piano: a note rings as long as you hold its key down and fades when you let go. Slide across the keys with the mouse button held down to play each one in turn (a glissando). Several fingers can hold a chord on a touch screen.
+- The keys behave like a real piano: a note rings as long as you hold its key down and fades when you let go. Slide across the keys with the mouse button or a finger held down to play each one in turn (a glissando). Several fingers can hold a chord on a touch screen.
 - **Chords:** hold a key and press the others while it is down; they are written as one chord. On a USB keyboard, keys struck together make a chord.
 - Or write by tapping the staff: tap an empty spot and a note is added at that height (a faint note head shows which one before you tap). Tap between two notes to put it there.
 - On a computer keyboard, the middle row plays the white keys and the row above it the black keys, like a piano: <kbd>A</kbd> = C, <kbd>W</kbd> = C♯, <kbd>S</kbd> = D, <kbd>E</kbd> = D♯, <kbd>D</kbd> = E, <kbd>F</kbd> = F, and so on up to <kbd>K</kbd> = C one octave up. <kbd>X</kbd> and <kbd>C</kbd> move one octave up or down. Holding a letter holds the note, like a key. (On a German keyboard, <kbd>Z</kbd> works where <kbd>Y</kbd> is on an English one.)
@@ -68,7 +68,10 @@ After the first visit the app also opens without internet. It updates itself: ea
 - Eighth and sixteenth notes within one beat are joined by beams, as in printed music.
 - Untick **✏️ Write notes to the staff** (above the piano) to just play: then neither the piano nor a tap on the staff writes a note. Tapping a note still selects it, to change it or play from there.
 - The staff keeps the same height, as tall as the window allows with the piano still in sight, so the piano below it stays in place: a long song scrolls inside the staff, and it scrolls along to each note you write.
-- On a narrow screen the piano (or the instrument shown) scrolls sideways by itself: to the notes of a song you open, to the keys <kbd>X</kbd> / <kbd>C</kbd> move to, and to keys played on a MIDI keyboard. The **‹** and **›** buttons on its sides move it lower or higher by most of a screen (on a touch screen, sliding over the keys plays them), and its scrollbar is big enough to grab.
+- On a phone or another narrow screen, the piano (or the instrument shown) is wider than the screen. It scrolls sideways by itself: to the notes of a song you open, to the keys <kbd>X</kbd> / <kbd>C</kbd> move to, and to keys played on a MIDI keyboard. To move it yourself, use the **‹** and **›** buttons on its sides, since sliding a finger over the keys plays them:
+  - **Tap** one to move most of a screen lower or higher.
+  - **Hold** one (a finger or the mouse button) to keep gliding until you let go.
+  - On a computer, the scrollbar under the piano is also big enough to grab, and <kbd>Tab</kbd> then <kbd>Enter</kbd> on a button moves one step.
 - On a wide screen the app uses the whole width of the window: longer rows of music, and a piano from C2 to C7 instead of very wide keys.
 - **⤢ Full screen** (above the piano) fills the screen with big keys, easier to play on a phone turned sideways. What you play is still written on the staff; **✕ Close**, <kbd>Esc</kbd> or Back returns.
 - Black keys are named to fit the song's key, or else the scale chosen on the **Scales** tab: in F major the key between A and B is B♭, in C major it is A♯.
