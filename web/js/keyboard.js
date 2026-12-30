@@ -2,7 +2,7 @@
 // bar for new notes (length, dotted, rest), full screen, and a USB keyboard (Web MIDI).
 import { spellInKey, spellMidi, toMidi } from "./music.js";
 import { noteOn, noteOff } from "./audio.js";
-import { createPiano, setUpFullScreen } from "./piano.js";
+import { createPiano, setUpFullScreen, setUpSideScroll } from "./piano.js";
 import { miniFingering } from "./fingering.js";
 import { connectMidi, midiInputPossible, midiWasConnected } from "./midi-input.js";
 import { $, state, activePart, selectedEvent, newLength } from "./app.js";
@@ -105,6 +105,7 @@ export function setUpKeyboard() {
   }
   // ⤢ The piano full screen, with big keys: easier to play on a phone.
   setUpFullScreen($(".piano-card"), $("#piano-full"));
+  setUpSideScroll($(".piano-scroll"), $("#piano-back"), $("#piano-forward"));
   // A fingerboard the song does not fit on: say why the piano keys show instead.
   $("#piano").addEventListener("layoutchange", (e) => {
     const { layout, wanted } = e.detail;

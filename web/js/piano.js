@@ -213,6 +213,24 @@ export function createPiano(element, { from = 48, to = 84, onPress, onRelease, f
 
   build(from, to);
 
+  // A wide screen (a desktop) gets more octaves rather than very wide keys: about 44 pixels
+  // a white key at most, up to C2–C7. Full screen keeps the usual keys, big for fingers.
+  let usual = { from, to }; // the keys shown when the song needs no more
+  let fitted = [null, null]; // what fit() was last asked, to fit again with more room
+  function widen() {
+    const box = element.parentElement;
+    if (!box || box.closest(".full")) return setUsual(from, to);
+    const whiteKeys = Math.round(((to - from) * 7) / 12) + 1; // 22 for C3–C6
+    const octaves = Math.max(0, Math.floor((box.clientWidth / 44 - whiteKeys) / 7));
+    setUsual(Math.max(36, from - 12 * Math.ceil(octaves / 2)), Math.min(96, to + 12 * Math.floor(octaves / 2)));
+  }
+  function setUsual(low, high) {
+    if (low === usual.from && high === usual.to) return;
+    usual = { from: low, to: high };
+    api.fit(...fitted);
+  }
+  if (element.parentElement) new ResizeObserver(widen).observe(element.parentElement);
+
   /** Draw the instrument the song fits on, if that is not the one drawn. Returns whether it drew. */
   function redraw() {
     const next = fitting();
@@ -305,7 +323,7 @@ export function createPiano(element, { from = 48, to = 84, onPress, onRelease, f
     pointers.clear();
   });
 
-  return {
+  const api = {
     flash,
     /** Tell that these notes sound now (the staff playing): the fingering chart shows the top one. */
     sounding(midis) {
@@ -326,10 +344,11 @@ export function createPiano(element, { from = 48, to = 84, onPress, onRelease, f
      * other hand's notes may be off it). All of them when not given.
      */
     fit(low, high, played) {
+      fitted = [low, high, played];
       songLow = played?.length ? Math.min(...played) : low;
       songHigh = played?.length ? Math.max(...played) : high;
-      const wantFrom = Math.min(from, low == null ? from : low - (low % 12)); // down to a C
-      const wantTo = Math.max(to, high == null ? to : high + ((12 - (high % 12)) % 12)); // up to a C
+      const wantFrom = Math.min(usual.from, low == null ? usual.from : low - (low % 12)); // down to a C
+      const wantTo = Math.max(usual.to, high == null ? usual.to : high + ((12 - (high % 12)) % 12)); // up to a C
       range = { from: wantFrom, to: wantTo }; // (a fingerboard ignores it, but the keys need it later)
       if (!redraw() && plan(wantFrom, wantTo).key !== built) build(wantFrom, wantTo);
     },
@@ -360,6 +379,29 @@ export function createPiano(element, { from = 48, to = 84, onPress, onRelease, f
       reveal(midi, false);
     },
   };
+  return api;
+}
+
+/**
+ * The ‹ › buttons beside an instrument wider than its box: each moves it most of a screen
+ * lower or higher (on a touch screen, sliding over the keys plays them instead of scrolling).
+ * They show only when there is more to see, and the one at an end is greyed out.
+ */
+export function setUpSideScroll(box, back, forward) {
+  const update = () => {
+    const more = box.scrollWidth - box.clientWidth > 1;
+    back.hidden = forward.hidden = !more;
+    back.disabled = box.scrollLeft <= 1;
+    forward.disabled = box.scrollLeft >= box.scrollWidth - box.clientWidth - 1;
+  };
+  const step = (direction) => box.scrollBy({ left: direction * box.clientWidth * 0.75, behavior: "smooth" });
+  back.addEventListener("click", () => step(-1));
+  forward.addEventListener("click", () => step(1));
+  box.addEventListener("scroll", update, { passive: true });
+  const watch = new ResizeObserver(update); // the window, full screen, or another instrument drawn
+  watch.observe(box);
+  if (box.firstElementChild) watch.observe(box.firstElementChild);
+  update();
 }
 
 /**

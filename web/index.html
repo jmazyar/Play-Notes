@@ -191,7 +191,12 @@
       <div id="fingering" class="fingering" hidden></div>
       <!-- A song a violin, cello or guitar cannot play shows on the piano keys instead -->
       <p id="board-note" class="board-note" hidden role="status"></p>
-      <div class="piano-scroll"><div id="piano"></div></div>
+      <!-- ‹ › on the sides when the instrument is wider than the screen (see piano.js) -->
+      <div class="piano-frame">
+        <button id="piano-back" class="piano-side" aria-label="Show lower notes" hidden>‹</button>
+        <div class="piano-scroll"><div id="piano"></div></div>
+        <button id="piano-forward" class="piano-side" aria-label="Show higher notes" hidden>›</button>
+      </div>
     </section>
 
     <p id="ios-hint" class="hint card" hidden>🔈 No sound? On iPhone and iPad, turn off the silent switch on the side of the device.</p>

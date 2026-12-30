@@ -29,7 +29,7 @@ const writeScale = async (page, root, scale) => {
   await page.click("#scale-write");
 };
 
-await shoot("desktop", { width: 1200, height: 860 }, async (page) => {
+await shoot("desktop", { width: 1600, height: 900 }, async (page) => {
   await writeScale(page, "D", "major");
   await page.evaluate(() => { nsp.state.highlight = 2; nsp.render(); });
 });
@@ -38,13 +38,13 @@ await shoot("phone", { width: 390, height: 844 }, async (page) => {
   await writeScale(page, "A", "minorPentatonic");
 }, 2);
 
-await shoot("image", { width: 1200, height: 860 }, async (page) => {
+await shoot("image", { width: 1600, height: 900 }, async (page) => {
   await page.click('[data-tab="image"]');
   await page.click("#sample");
   await page.waitForFunction(() => /Found/.test(document.querySelector("#image-status").textContent));
 });
 
-await shoot("songs", { width: 1200, height: 860 }, async (page) => {
+await shoot("songs", { width: 1600, height: 900 }, async (page) => {
   await page.click('[data-tab="songs"]');
   await page.click('.song-group[data-group="classical"] summary'); // the groups start folded
   await page.click('.song[data-song="canon-in-d"]');

@@ -68,7 +68,8 @@ After the first visit the app also opens without internet. It updates itself: ea
 - Eighth and sixteenth notes within one beat are joined by beams, as in printed music.
 - Untick **✏️ Write notes to the staff** (above the piano) to just play: then neither the piano nor a tap on the staff writes a note. Tapping a note still selects it, to change it or play from there.
 - The staff keeps the same height, as tall as the window allows with the piano still in sight, so the piano below it stays in place: a long song scrolls inside the staff, and it scrolls along to each note you write.
-- On a narrow screen the piano scrolls sideways by itself: to the notes of a song you open, to the keys <kbd>X</kbd> / <kbd>C</kbd> move to, and to keys played on a MIDI keyboard.
+- On a narrow screen the piano (or the instrument shown) scrolls sideways by itself: to the notes of a song you open, to the keys <kbd>X</kbd> / <kbd>C</kbd> move to, and to keys played on a MIDI keyboard. The **‹** and **›** buttons on its sides move it lower or higher by most of a screen (on a touch screen, sliding over the keys plays them), and its scrollbar is big enough to grab.
+- On a wide screen the app uses the whole width of the window: longer rows of music, and a piano from C2 to C7 instead of very wide keys.
 - **⤢ Full screen** (above the piano) fills the screen with big keys, easier to play on a phone turned sideways. What you play is still written on the staff; **✕ Close**, <kbd>Esc</kbd> or Back returns.
 - Black keys are named to fit the song's key, or else the scale chosen on the **Scales** tab: in F major the key between A and B is B♭, in C major it is A♯.
 - **▶ Play** plays the staff and colours each note as it sounds. To start in the middle, tap a note first: the button becomes **▶ Play from here** and starts at that note. **■ Stop** stops.

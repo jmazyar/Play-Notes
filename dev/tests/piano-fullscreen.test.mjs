@@ -76,3 +76,26 @@ test("without the browser's full screen (iPhone), the piano covers the page; Esc
   await checkFullScreen(page, errors, () => page.click("#piano-full"));
   await page.close();
 });
+
+test("a piano wider than the screen has ‹ › buttons; a wide screen gets more octaves instead", async () => {
+  const { page, errors } = await openApp();
+  const scroll = () => page.evaluate(() => document.querySelector(".piano-scroll").scrollLeft);
+  assert.equal(await page.isVisible("#piano-forward"), true);
+  await page.evaluate(() => (document.querySelector(".piano-scroll").scrollLeft = 0));
+  await page.waitForFunction(() => document.querySelector("#piano-back").disabled); // at the low end
+  await page.click("#piano-forward");
+  await page.waitForFunction(() => document.querySelector(".piano-scroll").scrollLeft > 150); // most of a screen higher
+  const moved = await scroll();
+  assert.equal(await page.isEnabled("#piano-back"), true);
+  await page.click("#piano-back");
+  await page.waitForFunction((was) => document.querySelector(".piano-scroll").scrollLeft < was, moved);
+  // A desktop screen: no buttons, and C2–C7 rather than very wide keys
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.waitForFunction(() => document.querySelectorAll("#piano .key.white").length === 36);
+  assert.equal(await page.isVisible("#piano-forward"), false);
+  // Back to a phone: the usual C3–C6 again
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForFunction(() => document.querySelectorAll("#piano .key.white").length === 22);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
