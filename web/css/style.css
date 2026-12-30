@@ -426,6 +426,8 @@ label.button.primary { color: var(--on-accent); }
   font-size: 1.8rem; line-height: 1; color: var(--accent-strong);
 }
 .piano-side[hidden] { display: none; }
+/* A finger held on them: no page scrolling, text selection or long-press menu instead */
+.piano-side { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .piano-side:disabled { color: var(--muted); }
 .piano-scroll { scrollbar-width: auto; scrollbar-color: #a3adba transparent; padding-bottom: 4px; }
 .piano-scroll::-webkit-scrollbar { height: 14px; }

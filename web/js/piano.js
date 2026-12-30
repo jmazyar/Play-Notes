@@ -383,9 +383,10 @@ export function createPiano(element, { from = 48, to = 84, onPress, onRelease, f
 }
 
 /**
- * The ‹ › buttons beside an instrument wider than its box: each moves it most of a screen
- * lower or higher (on a touch screen, sliding over the keys plays them instead of scrolling).
- * They show only when there is more to see, and the one at an end is greyed out.
+ * The ‹ › buttons beside an instrument wider than its box: pressing one moves it most of a
+ * screen lower or higher at once, and holding it keeps it gliding until let go (on a touch
+ * screen, sliding over the keys plays them instead of scrolling). They show only when there
+ * is more to see, and the one at an end is greyed out.
  */
 export function setUpSideScroll(box, back, forward) {
   const update = () => {
@@ -395,8 +396,43 @@ export function setUpSideScroll(box, back, forward) {
     forward.disabled = box.scrollLeft >= box.scrollWidth - box.clientWidth - 1;
   };
   const step = (direction) => box.scrollBy({ left: direction * box.clientWidth * 0.75, behavior: "smooth" });
-  back.addEventListener("click", () => step(-1));
-  forward.addEventListener("click", () => step(1));
+  // Held down: after the first step, glide on at about a screen and a half a second.
+  let held = null;
+  const press = (direction) => (event) => {
+    if (event.button > 0) return; // only the main mouse button
+    event.preventDefault();
+    release();
+    step(direction);
+    held = { frame: 0, timer: 0 };
+    held.timer = setTimeout(() => {
+      let last = null;
+      const glide = (time) => {
+        if (!held) return;
+        if (last != null) box.scrollLeft += (direction * (time - last) * box.clientWidth * 1.5) / 1000;
+        last = time;
+        const end = direction < 0 ? box.scrollLeft <= 0 : box.scrollLeft >= box.scrollWidth - box.clientWidth - 1;
+        if (end) return release();
+        held.frame = requestAnimationFrame(glide);
+      };
+      held.frame = requestAnimationFrame(glide);
+    }, 350);
+  };
+  function release() {
+    if (!held) return;
+    clearTimeout(held.timer);
+    cancelAnimationFrame(held.frame);
+    held = null;
+  }
+  for (const [button, direction] of [[back, -1], [forward, 1]]) {
+    button.addEventListener("pointerdown", press(direction));
+    button.addEventListener("contextmenu", (event) => event.preventDefault()); // a long press is a hold, not a menu
+  }
+  // (on the window: a button greyed out at the end no longer gets the pointer's events)
+  for (const type of ["pointerup", "pointercancel", "blur"]) window.addEventListener(type, release);
+  // The keyboard (Tab, then Enter or Space) clicks: one step. A mouse or finger click
+  // (event.detail > 0) already moved on the press.
+  back.addEventListener("click", (event) => event.detail === 0 && step(-1));
+  forward.addEventListener("click", (event) => event.detail === 0 && step(1));
   box.addEventListener("scroll", update, { passive: true });
   const watch = new ResizeObserver(update); // the window, full screen, or another instrument drawn
   watch.observe(box);
