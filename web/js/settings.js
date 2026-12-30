@@ -64,12 +64,18 @@ export function setUpSettings() {
   // Older iPhones and iPads stay silent when the silent switch is on; newer ones are handled in audio.js.
   $("#ios-hint").hidden = !(isAppleMobile && !navigator.audioSession);
 
-  // Install: the browser offers it once; the button shows only then.
+  // Install: the browser offers it once; the button shows only then, never in the installed app.
   let installPrompt = null;
+  const installed = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     installPrompt = e;
-    $("#install").hidden = false;
+    $("#install").hidden = installed();
+  });
+  // Installed some other way (the browser's menu or address bar): no button any more.
+  window.addEventListener("appinstalled", () => {
+    installPrompt = null;
+    $("#install").hidden = true;
   });
   $("#install").addEventListener("click", async () => {
     if (!installPrompt) return;

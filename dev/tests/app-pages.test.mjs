@@ -209,6 +209,32 @@ test("sound and tuning are kept, and Reset settings brings them back", async () 
   await page.close();
 });
 
+test("the Install button shows only when the browser offers it, and goes once installed", async () => {
+  await openApp();
+  assert.equal(await page.isVisible("#install"), false);
+  const offer = () =>
+    page.evaluate(() => {
+      const e = new Event("beforeinstallprompt", { cancelable: true });
+      e.prompt = () => {};
+      e.userChoice = Promise.resolve({ outcome: "accepted" });
+      window.dispatchEvent(e);
+    });
+  await offer();
+  assert.equal(await page.isVisible("#install"), true);
+  // Installed from the browser's own menu: the button goes
+  await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
+  assert.equal(await page.isVisible("#install"), false);
+  // Opened as the installed app: no button, even if offered
+  await page.evaluate(() => {
+    const real = window.matchMedia.bind(window);
+    window.matchMedia = (q) => (q.includes("standalone") ? { matches: true } : real(q));
+  });
+  await offer();
+  assert.equal(await page.isVisible("#install"), false);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test("sample songs are grouped, folded, and found by name, composer, group and level", async () => {
   await openApp();
   await page.click('[data-tab="songs"]');
