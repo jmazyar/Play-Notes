@@ -1,18 +1,36 @@
 // settings.js — the settings on the Keyboard tab (sound, tuning), the install button and offline support.
 import { setTuning, setSound, isAppleMobile, SOUND_NAMES, playNote, ensureAudio, soundLoaded } from "./audio.js";
-import { $, loadSetting, saveSetting, removeSetting, showToast } from "./app.js";
+import { $, loadSetting, saveSetting, removeSetting, showToast, closeMoreMenu } from "./app.js";
 import { LAYOUT_OF } from "./piano.js";
 import { piano } from "./keyboard.js";
-import { showSongOnPiano } from "./sheet.js";
+import { showSongOnPiano, forgetStaff } from "./sheet.js";
 import { showFingeringFor } from "./fingering.js";
 
 const SOUND = "playnotes-sound";
 const TUNING = "playnotes-tuning";
+/** What ↺ Reset settings keeps: your own songs and best scores (everything else kept is forgotten). */
+const KEEP = ["playnotes-my-songs", "playnotes-scores"];
+
 /**
- * What ↺ Reset settings forgets: the settings, the colours, the
- * welcome, and the MIDI keyboard. The notes on the staff, My songs and the scores stay.
+ * ↺ Reset settings: start over as on the first visit. The staff is cleared; the settings,
+ * colours, welcome and MIDI keyboard are forgotten; the saved copy of the app is deleted, so
+ * every file comes fresh from the server (and is saved again for offline use).
  */
-const RESET = [SOUND, TUNING, "playnotes-colours", "playnotes-welcomed", "playnotes-midi-input"];
+async function resetEverything() {
+  forgetStaff();
+  try {
+    for (const name of Object.keys(localStorage)) if (name.startsWith("playnotes-") && !KEEP.includes(name)) removeSetting(name);
+  } catch {} // storage off: nothing was kept
+  try {
+    const workers = (await navigator.serviceWorker?.getRegistrations()) ?? [];
+    await Promise.all(workers.map((w) => w.unregister()));
+    const saved = (await globalThis.caches?.keys()) ?? [];
+    await Promise.all(saved.filter((k) => k.startsWith("playnotes-")).map((k) => caches.delete(k)));
+  } catch (e) {
+    console.warn("The saved copy of the app could not be deleted:", e);
+  }
+  location.reload();
+}
 
 /** Use this sound: hear it, and play it on its own instrument (a guitar: a fretboard; a flute: its fingering chart). */
 function applySound(name) {
@@ -55,11 +73,13 @@ export function setUpSettings() {
     showSongOnPiano(); // the song's notes in sight on the new instrument
     previewSound(e.target.value);
   });
-  // ↺ Everything back to how it was the first time (the notes and songs stay).
+  // ↺ Everything back to how it was the first time (My songs and best scores stay).
   $("#reset-settings").addEventListener("click", () => {
-    if (!window.confirm("Reset the settings, colours and help to how they were at first? Your notes and songs stay.")) return;
-    for (const name of RESET) removeSetting(name);
-    location.reload();
+    closeMoreMenu();
+    const ok = window.confirm(
+      "Start over as on the first visit? This clears the staff, puts the settings, colours and help back as they were, and loads the app fresh. My songs and best scores stay."
+    );
+    if (ok) resetEverything();
   });
   // Older iPhones and iPads stay silent when the silent switch is on; newer ones are handled in audio.js.
   $("#ios-hint").hidden = !(isAppleMobile && !navigator.audioSession);

@@ -5,7 +5,7 @@ import { emptySong, allNotes, isEmpty, barStarts, firstBarNumber, timeOf, TIME_S
 import { playNote } from "./audio.js";
 import { drawStaff } from "./staff.js";
 import { parseTime } from "./songs.js";
-import { $, state, activePart, showToast, noNotes, closeMoreMenu, loadSetting, saveSetting } from "./app.js";
+import { $, state, activePart, showToast, noNotes, closeMoreMenu, loadSetting, saveSetting, removeSetting } from "./app.js";
 import { select, moveByDrag, addAt, renderEditBar } from "./editing.js";
 import { stopStaff, updateLoopRange } from "./playback.js";
 import { endPractice } from "./practice.js";
@@ -101,6 +101,13 @@ export function setSong(song, id = null, tempo = null) {
   showFingeringFromStart();
 }
 
+/** ↺ Reset: forget the notes on the staff, and keep them from being saved again as the page closes. */
+export function forgetStaff() {
+  saving = false;
+  clearTimeout(saveTimer);
+  removeSetting(SAVED);
+}
+
 // The first time (with nothing on the staff yet), three big choices instead of an empty staff.
 const WELCOMED = "playnotes-welcomed";
 let welcomed = loadSetting(WELCOMED, "1") === "1"; // storage off: no welcome every time
@@ -162,12 +169,14 @@ function updateHistoryButtons() {
 // ---------------------------------------------------------------------------
 const SAVED = "playnotes-player";
 let saveTimer = null;
+let saving = true;
 function saveSoon() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(save, 400);
 }
 function save() {
   clearTimeout(saveTimer);
+  if (!saving) return;
   saveSetting(SAVED, JSON.stringify({ song: state.song, tempo: $("#tempo").value, songId: state.songId, edited: state.edited }));
 }
 /** Only a song that is fully readable: a broken one would stop the staff from drawing. */

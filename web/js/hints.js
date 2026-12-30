@@ -50,7 +50,7 @@ const HINTS = {
   "#undo": "↶ Undo: takes back the last change (Ctrl+Z).",
   "#redo": "↷ Redo: puts back what you undid (Ctrl+Y).",
   "#clear": "Removes all notes from the staff (you can undo it).",
-  "#more-menu summary": "More options: clearing the staff, speed, metronome, the bars to repeat, clef, key, moving the notes, sharing, printing.",
+  "#more-menu summary": "More options: speed, metronome, the bars to repeat, clef, key, moving the notes, sharing, printing, starting over.",
   "[data-transpose]": "Moves every note higher or lower; the tune stays the same. ½ step is the very next piano key (black keys count too); an octave is 12 keys, to the same note higher or lower.",
   "#save-song": "Keeps these notes under a name, in this browser. You find them again at the top of the Songs tab.",
   "#open-my-songs": "Shows the pieces you saved (on the Songs tab): tap one to open it, or ✕ to delete it.",
@@ -62,7 +62,7 @@ const HINTS = {
   "#add-hand": "A second staff, in bass clef, for the left hand: both are played together.",
   '#write-hand [data-hand="0"]': "New notes go to the top staff: the right hand.",
   '#write-hand [data-hand="1"]': "New notes go to the bottom staff: the left hand.",
-  "#reset-settings": "Puts the sound, tuning, colours and the welcome back to how they were at first. Your notes and songs stay.",
+  "#reset-settings": "Starts over as on the first visit: clears the staff, puts the sound, tuning, colours and help back, and loads the app fresh. My songs and best scores stay.",
   "#write": "When this is on, every key you play is written on the staff, and tapping an empty spot on the staff writes a note there. For a chord, hold a key and press the others. Off: just play, nothing is written. Tapping a note still changes it, or plays from there.",
   // Listen tab
   "#listen-record": "🎤 Records from the microphone until you press ■ Stop (one minute at most). Then the tune's notes are written on the staff.",

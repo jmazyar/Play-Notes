@@ -56,8 +56,7 @@ test("My songs: save a piece by name, load it again, delete it", async () => {
   page.once("dialog", (d) => d.accept("Little tune"));
   await more();
   await page.click("#save-song");
-  await more();
-  await page.click("#clear"); // in the ⋯ More menu
+  await page.click("#clear"); // 🗑️ on the top bar
   assert.equal(await events(), "");
   await page.click('[data-tab="songs"]');
   assert.equal(await page.isVisible("#my-songs"), true);
@@ -92,22 +91,19 @@ test("My songs: a new piece gets a free name, and replacing another one is asked
   const titles = () => page.evaluate(() => [...document.querySelectorAll(".my-song strong")].map((s) => s.textContent));
   await page.click('.key[data-midi="60"]');
   await save([undefined]); // "My song 1"
-  await more();
-  await page.click("#clear"); // in the ⋯ More menu
+  await page.click("#clear"); // 🗑️ on the top bar
   await page.click('.key[data-midi="62"]');
   await save([undefined]); // "My song 2"
   await page.click('[data-tab="songs"]');
   page.once("dialog", (d) => d.accept());
   await page.click('.my-song:has-text("My song 1") .song-delete');
   // A third piece: "My song 1" is free again; "My song 2" is not overwritten.
-  await more();
-  await page.click("#clear"); // in the ⋯ More menu
+  await page.click("#clear"); // 🗑️ on the top bar
   await page.click('.key[data-midi="64"]');
   await save([undefined]);
   assert.deepEqual((await titles()).sort(), ["My song 1", "My song 2"]);
   // Saving under another piece's name asks; saying no keeps it.
-  await more();
-  await page.click("#clear"); // in the ⋯ More menu
+  await page.click("#clear"); // 🗑️ on the top bar
   await page.click('.key[data-midi="65"]');
   const asked = await save(["My song 2", false]);
   assert.match(asked[1], /already in My songs/);
@@ -185,7 +181,7 @@ test("the app works offline after the first visit", async () => {
   await context.close();
 });
 
-test("sound and tuning are kept, and Reset settings brings them back", async () => {
+test("sound and tuning are kept, and Reset settings starts over (My songs stay)", async () => {
   await openApp();
   assert.equal(await page.isVisible("#settings"), true); // on the Keyboard tab, open at first
   await page.click('[data-tab="songs"]');
@@ -198,13 +194,29 @@ test("sound and tuning are kept, and Reset settings brings them back", async () 
   await page.waitForFunction(() => window.nsp);
   assert.equal(await page.inputValue("#sound"), "synth");
   assert.equal(await page.inputValue("#tuning"), "432");
-  // Reset: everything as at first (after a question), and the page loads again.
-  await page.click('[data-tab="keyboard"]'); // the settings are on the Keyboard tab
+  // Notes on the staff, a song of my own, and an old saved copy of the app
+  await page.evaluate(async () => {
+    nsp.setSong({ parts: [{ clef: "treble", events: [{ notes: [{ letter: "G", accidental: "", octave: 4 }], duration: "q" }] }] });
+    localStorage.setItem("playnotes-my-songs", JSON.stringify([{ name: "Mine", text: "C4 D4" }]));
+    localStorage.setItem("playnotes-colours", "1");
+    await (await caches.open("playnotes-old")).put("/old.txt", new Response("old"));
+  });
+  assert.equal(await events(), "G4");
+  // Reset (in the ⋯ More menu): everything as at first (after a question), and the page loads again.
+  await more();
   page.once("dialog", (d) => d.accept());
   await Promise.all([page.waitForEvent("load"), page.click("#reset-settings")]);
   await page.waitForFunction(() => window.nsp);
   assert.equal(await page.inputValue("#sound"), "piano");
   assert.equal(await page.inputValue("#tuning"), "440");
+  assert.equal(await events(), ""); // the staff is empty
+  assert.equal(await page.isChecked("#colours"), false); // the colours forgotten too
+  const kept = await page.evaluate(async () => ({
+    mine: localStorage.getItem("playnotes-my-songs"),
+    oldCopy: await caches.has("playnotes-old"),
+  }));
+  assert.match(kept.mine, /Mine/); // My songs stay
+  assert.equal(kept.oldCopy, false); // the app's saved copy was deleted
   assert.deepEqual(errors, []);
   await page.close();
 });

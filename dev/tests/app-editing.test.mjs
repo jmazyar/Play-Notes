@@ -71,8 +71,7 @@ test("playing the piano writes notes on the staff", async () => {
   assert.equal(await staffNotes(), 6);
   await page.click("#undo");
   assert.equal(await staffNotes(), 5);
-  await more();
-  await page.click("#clear"); // in the ⋯ More menu
+  await page.click("#clear"); // 🗑️ on the top bar
   assert.equal(await staffNotes(), 0);
   assert.deepEqual(errors, []);
   await page.close();
@@ -85,8 +84,7 @@ test("every change can be undone and redone, and the staff is kept for next time
   await page.click('#edit-bar [data-edit="up"]'); // D4 → E4
   await page.click('#edit-bar [data-edit="done"]');
   assert.equal(await events(), "C4 E4 E4");
-  await more();
-  await page.click("#clear"); // in the ⋯ More menu
+  await page.click("#clear"); // 🗑️ on the top bar
   assert.equal(await events(), "");
   await page.click("#undo"); // the notes come back
   assert.equal(await events(), "C4 E4 E4");
@@ -295,8 +293,7 @@ test("key signatures and ties: sharps are written once, long notes are tied over
   // Two naturals (U+E261 is the natural sign in the music font).
   assert.equal(await page.evaluate(() => document.querySelector("#staff svg").textContent.split("\uE261").length - 1), 2);
   // Tapping the F line in G major writes an F sharp; so does the piano's black key.
-  await more();
-  await page.click("#clear"); // in the ⋯ More menu
+  await page.click("#clear"); // 🗑️ on the top bar
   await page.evaluate(() => nsp.setSong({ key: "G", parts: [{ clef: "treble", events: [] }] }));
   await page.click('.key[data-midi="66"]');
   assert.equal(await events(), "F#4");
@@ -391,14 +388,12 @@ test("editing fixes: replacing a selected range, undo keeps the song's score, ch
   assert.equal(await events(), "G4 E4 E4 F4");
   // Undo brings back which song it was, so its best score goes to the right one.
   await page.evaluate(() => nsp.setSong({ parts: [{ clef: "treble", events: [{ notes: [{ letter: "C", accidental: "", octave: 4 }], duration: "q" }] }] }, "twinkle"));
-  await more();
-  await page.click("#clear"); // in the ⋯ More menu
+  await page.click("#clear"); // 🗑️ on the top bar
   assert.equal(await page.evaluate(() => nsp.state.songId), null);
   await page.click("#undo");
   assert.equal(await page.evaluate(() => nsp.state.songId), "twinkle");
   // A key held over an undo: the next key is a new note, not lost in the undone chord.
-  await more();
-  await page.click("#clear"); // in the ⋯ More menu
+  await page.click("#clear"); // 🗑️ on the top bar
   await page.keyboard.down("a"); // C4, held
   await page.click("#undo");
   await page.keyboard.press("d"); // E4
