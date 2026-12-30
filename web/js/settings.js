@@ -8,12 +8,12 @@ import { showFingeringFor } from "./fingering.js";
 
 const SOUND = "playnotes-sound";
 const TUNING = "playnotes-tuning";
-/** What ↺ Reset settings keeps: your own songs and best scores (everything else kept is forgotten). */
-const KEEP = ["playnotes-my-songs", "playnotes-scores"];
+/** What ↺ Reset settings keeps: your own songs (deleted one by one on the Songs tab). */
+const KEEP = ["playnotes-my-songs"];
 
 /**
- * ↺ Reset settings: start over as on the first visit. The staff is cleared; the settings,
- * colours, welcome and MIDI keyboard are forgotten; the saved copy of the app is deleted, so
+ * ↺ Reset settings: start over as on the first visit. The staff is cleared; the best scores,
+ * settings, colours, welcome and MIDI keyboard are forgotten; the saved copy of the app is deleted, so
  * every file comes fresh from the server (and is saved again for offline use).
  */
 async function resetEverything() {
@@ -73,11 +73,11 @@ export function setUpSettings() {
     showSongOnPiano(); // the song's notes in sight on the new instrument
     previewSound(e.target.value);
   });
-  // ↺ Everything back to how it was the first time (My songs and best scores stay).
+  // ↺ Everything back to how it was the first time (My songs stay).
   $("#reset-settings").addEventListener("click", () => {
     closeMoreMenu();
     const ok = window.confirm(
-      "Start over as on the first visit? This clears the staff, puts the settings, colours and help back as they were, and loads the app fresh. My songs and best scores stay."
+      "Start over as on the first visit? This clears the staff and the best scores, puts the settings, colours and help back as they were, and loads the app fresh. My songs stay."
     );
     if (ok) resetEverything();
   });

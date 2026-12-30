@@ -181,7 +181,7 @@ test("the app works offline after the first visit", async () => {
   await context.close();
 });
 
-test("sound and tuning are kept, and Reset settings starts over (My songs stay)", async () => {
+test("sound and tuning are kept, and Reset settings starts over (only My songs stay)", async () => {
   await openApp();
   assert.equal(await page.isVisible("#settings"), true); // on the Keyboard tab, open at first
   await page.click('[data-tab="songs"]');
@@ -199,6 +199,7 @@ test("sound and tuning are kept, and Reset settings starts over (My songs stay)"
     nsp.setSong({ parts: [{ clef: "treble", events: [{ notes: [{ letter: "G", accidental: "", octave: 4 }], duration: "q" }] }] });
     localStorage.setItem("playnotes-my-songs", JSON.stringify([{ name: "Mine", text: "C4 D4" }]));
     localStorage.setItem("playnotes-colours", "1");
+    localStorage.setItem("playnotes-scores", JSON.stringify({ twinkle: 90 }));
     await (await caches.open("playnotes-old")).put("/old.txt", new Response("old"));
   });
   assert.equal(await events(), "G4");
@@ -213,9 +214,11 @@ test("sound and tuning are kept, and Reset settings starts over (My songs stay)"
   assert.equal(await page.isChecked("#colours"), false); // the colours forgotten too
   const kept = await page.evaluate(async () => ({
     mine: localStorage.getItem("playnotes-my-songs"),
+    scores: localStorage.getItem("playnotes-scores"),
     oldCopy: await caches.has("playnotes-old"),
   }));
   assert.match(kept.mine, /Mine/); // My songs stay
+  assert.equal(kept.scores, null); // the best scores go
   assert.equal(kept.oldCopy, false); // the app's saved copy was deleted
   assert.deepEqual(errors, []);
   await page.close();

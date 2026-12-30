@@ -8,7 +8,7 @@ import { parseTime } from "./songs.js";
 import { $, state, activePart, showToast, noNotes, closeMoreMenu, loadSetting, saveSetting, removeSetting } from "./app.js";
 import { select, moveByDrag, addAt, renderEditBar } from "./editing.js";
 import { stopStaff, updateLoopRange } from "./playback.js";
-import { endPractice } from "./practice.js";
+import { endPractice, playedParts } from "./practice.js";
 import { forgetLastWrite, piano } from "./keyboard.js";
 import { showFingeringFromStart } from "./fingering.js";
 
@@ -46,9 +46,11 @@ export function render() {
   $("#add-hand").textContent = twoHands ? "✕ Remove the left hand" : "🎹 Add a left hand (bass staff)";
   updateLoopRange();
   // The piano grows when the song has notes past its keys, so every note can be played (and practised).
+  // A violin, cello or guitar needs only the notes played on it (the melody, unless practising the left hand).
   const notes = allNotes(state.song);
   const midis = notes.map(toMidi);
-  piano?.fit(midis.length ? Math.min(...midis) : null, midis.length ? Math.max(...midis) : null);
+  const played = playedParts().flatMap((i) => state.song.parts[i]?.events.flatMap((e) => e.notes.map(toMidi)) ?? []);
+  piano?.fit(midis.length ? Math.min(...midis) : null, midis.length ? Math.max(...midis) : null, played);
 
   const guesses = detectScales(notes);
   $("#scale-guess").textContent = guesses.length

@@ -19,6 +19,8 @@ const handParts = () => (state.song.parts.length > 1 ? HAND_PARTS[practice.hand]
 const handName = () => (state.song.parts.length > 1 ? { right: "right hand", left: "left hand", both: "both hands" }[practice.hand] : "");
 
 export const practising = () => practice.on;
+/** The parts being played on the instrument: the practised hand(s), else the melody (the top staff). */
+export const playedParts = () => (practice.on ? handParts() : [0]);
 export const playingAlong = () => practice.on && practice.mode === "along";
 
 /** The notes to play, moment by moment: [{ step, time, notes, midis }]. */
@@ -153,6 +155,7 @@ export function endPractice(keepMessage = false) {
   if (practice.mode === "along" && state.playing) stopStaff();
   $("#practice").setAttribute("aria-pressed", false);
   piano.showHint(null);
+  render(); // a fingerboard may fit the melody again (see playedParts)
   showPlaying(-1);
   if (!keepMessage) $("#practice-hint").hidden = true;
 }

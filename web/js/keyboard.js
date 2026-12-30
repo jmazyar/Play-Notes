@@ -3,6 +3,7 @@
 import { spellInKey, spellMidi, toMidi } from "./music.js";
 import { noteOn, noteOff } from "./audio.js";
 import { createPiano, setUpFullScreen } from "./piano.js";
+import { miniFingering } from "./fingering.js";
 import { connectMidi, midiInputPossible, midiWasConnected } from "./midi-input.js";
 import { $, state, activePart, selectedEvent, newLength } from "./app.js";
 import { render, remember, keepNoteInView } from "./sheet.js";
@@ -91,6 +92,7 @@ export function setUpKeyboard() {
     from: 48, // C3
     to: 84, // C6
     onPress,
+    fingering: miniFingering,
     onRelease: (midi) => {
       noteOff(midi);
       heldKeys.delete(midi);
