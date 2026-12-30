@@ -2,7 +2,8 @@ name: Publish
 
 # Started by hand from the Actions tab. It runs the tests, then publishes the web folder
 # on GitHub Pages: the website and the installed apps update from it
-# (needs Settings → Pages → Source: GitHub Actions, once).
+# (needs Settings → Pages → Source: GitHub Actions, once). At the end it deletes the
+# earlier Pages deployments, so only the newest is listed.
 on:
   workflow_dispatch:
     inputs:
@@ -107,6 +108,32 @@ jobs:
       - name: Publish the site
         id: pages
         uses: actions/deploy-pages@v5
+
+  # Deletes the earlier GitHub Pages deployments, so only this one is listed (the site
+  # itself always serves the newest). A failure here does not affect publishing.
+  clean-up:
+    needs: deploy
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    permissions:
+      deployments: write
+    steps:
+      - name: Delete the earlier deployments
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          # Newest first: keep the first (this publish), delete the rest. A deployment has to
+          # be marked inactive before GitHub lets it be deleted.
+          ids="$(gh api --paginate "repos/$REPO/deployments?environment=github-pages&per_page=100" --jq '.[].id')"
+          keep="$(head -n 1 <<< "$ids")"
+          deleted=0
+          for id in $(tail -n +2 <<< "$ids"); do
+            gh api -X POST "repos/$REPO/deployments/$id/statuses" -f state=inactive > /dev/null
+            gh api -X DELETE "repos/$REPO/deployments/$id" > /dev/null
+            deleted=$((deleted + 1))
+          done
+          echo "Kept deployment $keep, deleted $deleted earlier ones." | tee -a "$GITHUB_STEP_SUMMARY"
 
   # Commits the new README screenshots. A failure here does not affect publishing.
   screenshots:

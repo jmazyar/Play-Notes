@@ -289,7 +289,7 @@ No sound on an iPhone or iPad? Turn off the silent switch on the side of the dev
 
 ## How it works
 
-The whole app is in the [web](web/) folder. It is plain HTML, CSS and JavaScript modules, with no build step: edit a file and reload the page (served by any static web server, such as `node dev/serve.mjs`; a browser does not run modules from a page opened as a plain file). The **Publish** workflow (run by hand from the Actions tab) runs the tests and puts the `web` folder on GitHub Pages: the website and the installed apps update from it.
+The whole app is in the [web](web/) folder. It is plain HTML, CSS and JavaScript modules, with no build step: edit a file and reload the page (served by any static web server, such as `node dev/serve.mjs`; a browser does not run modules from a page opened as a plain file). The **Publish** workflow (run by hand from the Actions tab) runs the tests and puts the `web` folder on GitHub Pages: the website and the installed apps update from it. It ends by deleting the earlier Pages deployments, so only the newest is listed.
 
 | File | What it does |
 | --- | --- |
